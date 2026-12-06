@@ -1,0 +1,1419 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aura ML Studio — Interactive Machine Learning Platform</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#E11D48',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#CAD3FF',
+        'light-secondary': '#4D5B94',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#B0BEFE',
+        'light-on-secondary-container': '#3D4C83',
+        'light-tertiary': '#8E0026',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#BA0035',
+        'light-on-tertiary-container': '#FFC7C9',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7F9FD',
+        'light-on-background': '#191C1F',
+        'light-surface': '#F7F9FD',
+        'light-surface-dim': '#D8DADE',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F4F8',
+        'light-surface-container': '#ECEEF2',
+        'light-surface-container-high': '#E6E8EC',
+        'light-surface-container-highest': '#E0E3E6',
+        'light-on-surface': '#191C1F',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#747686',
+        'light-outline-variant': '#C4C5D7',
+        'light-inverse-surface': '#2D3134',
+        'light-inverse-on-surface': '#EFF1F5',
+        'light-inverse-primary': '#B7C4FF',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#CAD3FF',
+        'dark-secondary': '#B7C4FF',
+        'dark-on-secondary': '#1D2C63',
+        'dark-secondary-container': '#35437B',
+        'dark-on-secondary-container': '#A4B2F1',
+        'dark-tertiary': '#FFB3B6',
+        'dark-on-tertiary': '#68001A',
+        'dark-tertiary-container': '#BA0035',
+        'dark-on-tertiary-container': '#FFC7C9',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101417',
+        'dark-on-background': '#E0E3E6',
+        'dark-surface': '#101417',
+        'dark-surface-dim': '#101417',
+        'dark-surface-bright': '#363A3D',
+        'dark-surface-container-lowest': '#0B0F11',
+        'dark-surface-container-low': '#191C1F',
+        'dark-surface-container': '#1D2023',
+        'dark-surface-container-high': '#272A2D',
+        'dark-surface-container-highest': '#323538',
+        'dark-on-surface': '#E0E3E6',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#E0E3E6',
+        'dark-inverse-on-surface': '#2D3134',
+        'dark-inverse-primary': '#2151DA',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Outfit"', 'sans-serif'],
+        'body': ['"Outfit"', 'sans-serif'],
+        'label': ['"Fira Code"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '320ms',
+        'surface-exit': '200ms',
+        'kinetic-morph': '450ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'kinetic-morph': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+        'kinetic-morph': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500&amp;family=Fraunces:opsz,wght@9..144,600&amp;family=Outfit:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    :root {
+      --aura-radius-lg: 24px;
+      --aura-radius-md: 16px;
+      --aura-radius-pill: 9999px;
+      --aura-border: 0px solid transparent;
+      --aura-shadow: 0 20px 45px -15px rgba(25, 28, 31, 0.10);
+      --aura-bg: #F7F9FD;
+      --aura-card-bg: #FFFFFF;
+      --aura-card-alt: #F2F4F8;
+      --aura-text: #191C1F;
+      --aura-text-muted: #434655;
+      --aura-primary: #0037B0;
+      --aura-on-primary: #FFFFFF;
+      --aura-accent: #E11D48;
+      --aura-tilt-x: 0deg;
+      --aura-tilt-y: 0deg;
+    }
+
+    #app-root[data-style="swiss"] {
+      --aura-radius-lg: 4px;
+      --aura-radius-md: 4px;
+      --aura-radius-pill: 4px;
+      --aura-border: 1.5px solid #191C1F;
+      --aura-shadow: 6px 6px 0px #191C1F;
+      --aura-bg: #F7F9FD;
+      --aura-card-bg: #FFFFFF;
+      --aura-card-alt: #ECEEF2;
+      --aura-text: #191C1F;
+      --aura-text-muted: #434655;
+      --aura-primary: #0037B0;
+      --aura-on-primary: #FFFFFF;
+    }
+
+    #app-root[data-style="kinetic"] {
+      --aura-radius-lg: 32px;
+      --aura-radius-md: 20px;
+      --aura-radius-pill: 9999px;
+      --aura-border: 1px solid rgba(255, 255, 255, 0.7);
+      --aura-shadow: 0 24px 60px -12px rgba(0, 55, 176, 0.18);
+      --aura-bg: #ECEEF2;
+      --aura-card-bg: rgba(255, 255, 255, 0.78);
+      --aura-card-alt: rgba(242, 244, 248, 0.72);
+      --aura-text: #191C1F;
+      --aura-text-muted: #434655;
+      --aura-primary: #1D4ED8;
+      --aura-on-primary: #FFFFFF;
+    }
+
+    #app-root[data-style="obsidian"] {
+      --aura-radius-lg: 20px;
+      --aura-radius-md: 14px;
+      --aura-radius-pill: 9999px;
+      --aura-border: 1px solid #323538;
+      --aura-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.65);
+      --aura-bg: #101417;
+      --aura-card-bg: #191C1F;
+      --aura-card-alt: #1D2023;
+      --aura-text: #E0E3E6;
+      --aura-text-muted: #C4C5D7;
+      --aura-primary: #B7C4FF;
+      --aura-on-primary: #002682;
+    }
+
+    .aura-surface {
+      background-color: var(--aura-bg);
+      color: var(--aura-text);
+      transition: background-color 320ms cubic-bezier(0.22, 1, 0.36, 1), color 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .aura-card {
+      background-color: var(--aura-card-bg);
+      border-radius: var(--aura-radius-lg);
+      border: var(--aura-border);
+      box-shadow: var(--aura-shadow);
+      color: var(--aura-text);
+      transition: background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+                  border-radius 320ms cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .aura-card-alt {
+      background-color: var(--aura-card-alt);
+      border-radius: var(--aura-radius-md);
+      border: var(--aura-border);
+      color: var(--aura-text);
+      transition: background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+                  border-radius 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .aura-pill {
+      border-radius: var(--aura-radius-pill);
+      transition: border-radius 320ms cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                  background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                  color 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .aura-muted {
+      color: var(--aura-text-muted);
+    }
+
+    .aura-primary-btn {
+      background-color: var(--aura-primary);
+      color: var(--aura-on-primary);
+    }
+
+    .aura-stage-tilt {
+      transform: perspective(1200px) rotateX(var(--aura-tilt-x)) rotateY(var(--aura-tilt-y));
+      transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      will-change: transform;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .aura-stage-tilt { transform: none; }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div id="app-root" data-style="sculpted" class="aura-surface min-h-[1024px] w-full overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Bar -->
+    <header class="w-full max-w-[1280px] mx-auto px-6 lg:px-8 py-5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 aura-pill aura-primary-btn flex items-center justify-center shadow-sm">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">neurology</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-display text-title-lg leading-none" data-design-text-token="title-lg">Aura</span>
+          <span class="font-label text-label-sm aura-muted" data-design-text-token="label-sm">ML STUDIO</span>
+        </div>
+      </div>
+
+      <nav aria-label="Primary" class="hidden md:flex items-center gap-6">
+        <a href="#stage" class="font-body text-label-lg hover:opacity-75 transition-opacity duration-state-change" data-design-text-token="label-lg">Dataset &amp; Stage</a>
+        <a href="#pipeline-flow" class="font-body text-label-lg hover:opacity-75 transition-opacity duration-state-change" data-design-text-token="label-lg">Pipeline Flow</a>
+        <a href="#algorithms" class="font-body text-label-lg hover:opacity-75 transition-opacity duration-state-change" data-design-text-token="label-lg">Algorithms</a>
+        <a href="#architecture-lab" class="font-body text-label-lg hover:opacity-75 transition-opacity duration-state-change" data-design-text-token="label-lg">Architecture</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <span id="live-epoch-badge" class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 aura-pill aura-card-alt font-label text-label-sm tabular-nums" data-design-text-token="label-sm">
+          <span class="w-2 h-2 rounded-full bg-accent"></span>
+          <span id="header-epoch-text">EPOCH 42 // LIVE</span>
+        </span>
+        <!-- COMPONENT: button-with-icon -->
+        <button id="randomize-style-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="aura-pill inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-light-tertiary text-light-on-tertiary shadow-sm hover:bg-light-tertiary-container hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-tertiary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+          <span class="font-body text-label-lg" data-design-text-token="label-lg">Swap Style</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Asymmetric Split-Screen Stage -->
+    <main class="w-full max-w-[1280px] mx-auto px-6 lg:px-8 pb-16 flex flex-col gap-12">
+
+      <section id="stage" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-2">
+
+        <!-- Left Column (5 cols): Editorial Headline + Dataset Upload, Clean/Transform & Style Engine -->
+        <div class="lg:col-span-5 flex flex-col gap-5">
+          <div class="flex flex-col gap-3">
+            <span class="font-label text-label-sm aura-muted uppercase tracking-wider" data-design-text-token="label-sm">
+              INTERACTIVE ML ENGINE // 8 ALGORITHMS
+            </span>
+            <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-balance" data-design-text-token="display-lg">
+              Train models you can see live.
+            </h1>
+            <p class="font-body text-body-lg aura-muted text-pretty max-w-prose" data-design-text-token="body-lg">
+              Upload any CSV or JSON dataset, clean and transform features, and watch every machine learning algorithm train with adjustable live diagrams.
+            </p>
+          </div>
+
+          <!-- Dataset Upload, Clean & Transform Console -->
+          <div id="dataset-console" class="aura-card p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-body text-title-lg" data-design-text-token="title-lg">Dataset &amp; Style</span>
+              <span id="dataset-shape-badge" class="font-label text-label-sm aura-muted tabular-nums" data-design-text-token="label-sm">180 ROWS × 4 COLS</span>
+            </div>
+
+            <!-- Live Design Style Swapper -->
+            <div role="tablist" aria-label="Design styles" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 aura-card-alt aura-pill">
+              <button role="tab" data-style-choice="sculpted" aria-selected="true" tabindex="0" class="style-tab aura-pill px-3 py-1.5 aura-primary-btn font-body text-label-lg text-center">
+                <span data-design-text-token="label-lg">Sculpted</span>
+              </button>
+              <button role="tab" data-style-choice="swiss" aria-selected="false" tabindex="-1" class="style-tab aura-pill px-3 py-1.5 aura-muted hover:opacity-80 font-body text-label-lg text-center">
+                <span data-design-text-token="label-lg">Swiss</span>
+              </button>
+              <button role="tab" data-style-choice="kinetic" aria-selected="false" tabindex="-1" class="style-tab aura-pill px-3 py-1.5 aura-muted hover:opacity-80 font-body text-label-lg text-center">
+                <span data-design-text-token="label-lg">Kinetic</span>
+              </button>
+              <button role="tab" data-style-choice="obsidian" aria-selected="false" tabindex="-1" class="style-tab aura-pill px-3 py-1.5 aura-muted hover:opacity-80 font-body text-label-lg text-center">
+                <span data-design-text-token="label-lg">Obsidian</span>
+              </button>
+            </div>
+
+            <!-- Custom Dataset Upload + Presets -->
+            <div class="aura-card-alt p-3.5 flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-body text-label-lg" data-design-text-token="label-lg">Source Data</span>
+                <span id="active-dataset-name" class="font-label text-label-sm aura-muted tabular-nums" data-design-text-token="label-sm">IRIS_FLOWERS.CSV</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="aura-pill aura-primary-btn px-4 py-2 shadow-sm inline-flex items-center gap-2 cursor-pointer hover:-translate-y-0.5 transition-transform">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
+                  <span class="font-body text-label-lg" data-design-text-token="label-lg">Upload CSV / JSON</span>
+                  <input id="dataset-file-input" type="file" accept=".csv,.json,text/csv,application/json" class="sr-only">
+                </label>
+                <button type="button" data-sample="iris" aria-pressed="true" class="sample-btn aura-pill bg-light-surface-container-lowest text-light-on-surface px-3 py-2 font-label text-label-sm">Iris</button>
+                <button type="button" data-sample="housing" aria-pressed="false" class="sample-btn aura-pill bg-light-surface-container-lowest text-light-on-surface px-3 py-2 font-label text-label-sm">Housing</button>
+                <button type="button" data-sample="churn" aria-pressed="false" class="sample-btn aura-pill bg-light-surface-container-lowest text-light-on-surface px-3 py-2 font-label text-label-sm">Churn</button>
+              </div>
+            </div>
+
+            <!-- Clean & Transform Toggles -->
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-body text-label-lg" data-design-text-token="label-lg">Clean &amp; Transform</span>
+                <span id="clean-status-readout" class="font-label text-label-sm aura-muted tabular-nums" data-design-text-token="label-sm">2 TRANSFORMS ACTIVE</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-transform="impute" aria-pressed="true" class="transform-btn aura-pill aura-primary-btn px-3 py-2 inline-flex items-center justify-between gap-2 font-body text-body-md">
+                  <span data-design-text-token="body-md">Impute Nulls</span>
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">ON</span>
+                </button>
+                <button type="button" data-transform="normalize" aria-pressed="true" class="transform-btn aura-pill aura-primary-btn px-3 py-2 inline-flex items-center justify-between gap-2 font-body text-body-md">
+                  <span data-design-text-token="body-md">Normalize [0-1]</span>
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">ON</span>
+                </button>
+                <button type="button" data-transform="outliers" aria-pressed="false" class="transform-btn aura-pill aura-card-alt px-3 py-2 inline-flex items-center justify-between gap-2 font-body text-body-md">
+                  <span data-design-text-token="body-md">Clip Outliers</span>
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">OFF</span>
+                </button>
+                <button type="button" data-transform="pca" aria-pressed="false" class="transform-btn aura-pill aura-card-alt px-3 py-2 inline-flex items-center justify-between gap-2 font-body text-body-md">
+                  <span data-design-text-token="body-md">PCA Whitening</span>
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">OFF</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Primary & Secondary Training Triggers -->
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button id="train-retrain-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="aura-pill aura-primary-btn inline-flex items-center justify-center gap-2 px-6 py-3 shadow-sm hover:-translate-y-0.5 active:translate-y-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_circle</span>
+                <span class="font-body text-label-lg" data-design-text-token="label-lg">Train Model</span>
+              </button>
+
+              <button id="reset-ml-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="aura-pill aura-card-alt inline-flex items-center justify-center gap-2 px-5 py-3 hover:-translate-y-0.5 active:translate-y-0">
+                <span class="font-body text-label-lg" data-design-text-token="label-lg">Reset Lab</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column (7 cols): Live Decision Boundary, Training Simulation & Epoch Scrubber -->
+        <div class="lg:col-span-7 flex flex-col gap-5">
+          <div id="ml-stage-card" class="aura-card aura-stage-tilt overflow-hidden p-3 flex flex-col gap-3">
+            <!-- Live Training Viewport -->
+            <div class="relative w-full aspect-[16/10] bg-dark-surface-container-lowest overflow-hidden" style="border-radius: var(--aura-radius-md);">
+              <canvas id="ml-stage-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+
+              <!-- Floating Telemetry HUD -->
+              <div class="absolute top-4 left-4 right-4 flex items-center justify-between gap-3 pointer-events-none">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-light-inverse-surface/90 text-light-inverse-on-surface shadow-sm">
+                  <span class="w-2 h-2 rounded-full bg-accent"></span>
+                  <span id="stage-algo-code" class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">ALGO 08 // NEURAL NETWORK (MLP)</span>
+                </div>
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-light-inverse-surface/90 text-light-inverse-on-surface shadow-sm">
+                  <span id="stage-metrics-hud" class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">ACC: 94.2% // LOSS: 0.084</span>
+                </div>
+              </div>
+
+              <!-- Bottom Status & Fit Regime Caption -->
+              <div class="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-4 pointer-events-none">
+                <div class="px-4 py-2.5 rounded-DEFAULT bg-light-inverse-surface/90 text-light-inverse-on-surface max-w-md shadow-sm">
+                  <p id="stage-algo-caption" class="font-body text-body-md" data-design-text-token="body-md">
+                    Multi-layer perceptron sculpting non-linear decision contours. Drag hyperparameters below to test underfitting vs overfitting.
+                  </p>
+                </div>
+                <span id="fit-regime-badge" class="shrink-0 px-3.5 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm tabular-nums shadow-sm" data-design-text-token="label-sm">
+                  BALANCED FIT
+                </span>
+              </div>
+            </div>
+
+            <!-- Live Epoch Scrubber & Transport Controls -->
+            <div class="aura-card-alt px-4 py-3 flex flex-col sm:flex-row items-center gap-4">
+              <div class="flex items-center gap-2">
+                <button id="play-pause-train-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Pause training animation" class="aura-pill aura-primary-btn inline-flex items-center justify-center w-10 h-10 shadow-sm hover:opacity-90">
+                  <span id="play-pause-train-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">pause</span>
+                </button>
+                <span class="font-label text-label-sm aura-muted tabular-nums" data-design-text-token="label-sm">EPOCH</span>
+              </div>
+
+              <div class="flex-1 w-full flex items-center gap-3">
+                <span class="font-label text-label-sm aura-muted tabular-nums" data-design-text-token="label-sm">001</span>
+                <input id="epoch-scrubber" type="range" min="1" max="100" value="42" step="1" aria-label="Training epoch scrubber" class="w-full h-2 bg-light-surface-container-highest rounded-full appearance-none cursor-pointer accent-light-tertiary">
+                <span class="font-label text-label-sm aura-muted tabular-nums" data-design-text-token="label-sm">100</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Pipeline Flow & What-If Hyperparameter Adjustables -->
+      <section id="pipeline-flow" class="aura-card p-6 flex flex-col gap-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 aura-pill aura-card-alt flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_tree</span>
+            </div>
+            <div class="flex flex-col">
+              <h2 class="font-body text-title-lg" data-design-text-token="title-lg">Visual Training Pipeline &amp; What-If Adjustables</h2>
+              <p class="font-body text-body-md aura-muted" data-design-text-token="body-md">
+                Inspect each stage of the ML pipeline and adjust hyperparameters to see live changes in accuracy, boundary complexity, and loss.
+              </p>
+            </div>
+          </div>
+          <span id="pipeline-status-badge" class="inline-flex items-center gap-2 px-3 py-1.5 aura-pill aura-card-alt font-label text-label-sm tabular-nums" data-design-text-token="label-sm">
+            <span class="w-2 h-2 rounded-full bg-light-primary"></span>
+            <span id="pipeline-split-readout">SPLIT: 80/20 // VAL ACC: 92.8%</span>
+          </span>
+        </div>
+
+        <!-- Clickable Live Pipeline Flow Diagram -->
+        <div class="aura-card-alt p-4 overflow-x-auto">
+          <div class="min-w-[780px] grid grid-cols-6 gap-3 items-center">
+            <button type="button" data-stage="ingest" class="pipeline-node aura-pill bg-light-surface-container-lowest text-light-on-surface p-3 shadow-sm flex flex-col items-start gap-1 text-left border border-light-primary">
+              <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">01 // INGEST</span>
+              <span class="font-body text-label-lg" data-design-text-token="label-lg">Raw Data</span>
+              <span id="pipe-ingest-stat" class="font-label text-label-sm aura-muted tabular-nums" data-design-text-token="label-sm">180 × 4</span>
+            </button>
+
+            <button type="button" data-stage="clean" class="pipeline-node aura-pill bg-light-surface-container-lowest text-light-on-surface p-3 shadow-sm flex flex-col items-start gap-1 text-left">
+              <span class="font-label text-label-sm aura-muted" data-design-text-token="label-sm">02 // CLEAN</span>
+              <span class="font-body text-label-lg" data-design-text-token="label-lg">Impute &amp; Fix</span>
+              <span id="pipe-clean-stat" class="font-label text-label-sm aura-muted tabular-nums" data-design-text-token="label-sm">0 NULLS</span>
+            </button>
+
+            <button type="button" data-stage="transform" class="pipeline-node aura-pill bg-light-surface-container-lowest text-light-on-surface p-3 shadow-sm flex flex-col items-start gap-1 text-left">
+              <span class="font-label text-label-sm aura-muted" data-design-text-token="label-sm">03 // SCALE</span>
+              <span class="font-body text-label-lg" data-design-text-token="label-lg">Transform</span>
+              <span id="pipe-transform-stat" class="font-label text-label-sm aura-muted tabular-nums" data-design-text-token="label-sm">NORM [0,1]</span>
+            </button>
+
+            <button type="button" data-stage="split" class="pipeline-node aura-pill bg-light-surface-container-lowest text-light-on-surface p-3 shadow-sm flex flex-col items-start gap-1 text-left">
+              <span class="font-label text-label-sm aura-muted" data-design-text-token="label-sm">04 // SPLIT</span>
+              <span class="font-body text-label-lg" data-design-text-token="label-lg">Train / Test</span>
+              <span id="pipe-split-stat" class="font-label text-label-sm aura-muted tabular-nums" data-design-text-token="label-sm">144 / 36</span>
+            </button>
+
+            <button type="button" data-stage="train" class="pipeline-node aura-pill aura-primary-btn p-3 shadow-sm flex flex-col items-start gap-1 text-left">
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">05 // TRAIN</span>
+              <span id="pipe-train-algo" class="font-body text-label-lg" data-design-text-token="label-lg">MLP [4-8-3]</span>
+              <span id="pipe-train-stat" class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">LR: 0.050</span>
+            </button>
+
+            <button type="button" data-stage="eval" class="pipeline-node aura-pill bg-light-surface-container-lowest text-light-on-surface p-3 shadow-sm flex flex-col items-start gap-1 text-left">
+              <span class="font-label text-label-sm text-accent" data-design-text-token="label-sm">06 // EVAL</span>
+              <span class="font-body text-label-lg" data-design-text-token="label-lg">Metrics</span>
+              <span id="pipe-eval-stat" class="font-label text-label-sm aura-muted tabular-nums" data-design-text-token="label-sm">F1: 0.94</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Adjustable "What-If" Hyperparameter Sliders -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <label class="aura-card-alt p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-label-lg" data-design-text-token="label-lg">Learning Rate</span>
+              <span id="lr-readout" class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">0.050</span>
+            </div>
+            <input id="lr-slider" type="range" min="1" max="50" value="12" step="1" class="w-full h-2 bg-light-surface-container-high rounded-full appearance-none cursor-pointer accent-light-primary">
+            <span class="font-body text-body-md aura-muted" data-design-text-token="body-md">Increase for faster convergence or oscillation.</span>
+          </label>
+
+          <label class="aura-card-alt p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-label-lg" data-design-text-token="label-lg">Model Complexity</span>
+              <span id="complexity-readout" class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">DEPTH: 4</span>
+            </div>
+            <input id="complexity-slider" type="range" min="1" max="8" value="4" step="1" class="w-full h-2 bg-light-surface-container-high rounded-full appearance-none cursor-pointer accent-light-tertiary">
+            <span class="font-body text-body-md aura-muted" data-design-text-token="body-md">Adds hidden units, tree depth, or K neighbors.</span>
+          </label>
+
+          <label class="aura-card-alt p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-label-lg" data-design-text-token="label-lg">Regularization (L2)</span>
+              <span id="reg-readout" class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">0.15</span>
+            </div>
+            <input id="reg-slider" type="range" min="0" max="100" value="15" step="1" class="w-full h-2 bg-light-surface-container-high rounded-full appearance-none cursor-pointer accent-light-primary">
+            <span class="font-body text-body-md aura-muted" data-design-text-token="body-md">Smooths boundary to prevent overfitting.</span>
+          </label>
+
+          <label class="aura-card-alt p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-label-lg" data-design-text-token="label-lg">Train / Test Split</span>
+              <span id="split-readout" class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">80%</span>
+            </div>
+            <input id="split-slider" type="range" min="50" max="90" value="80" step="5" class="w-full h-2 bg-light-surface-container-high rounded-full appearance-none cursor-pointer accent-light-tertiary">
+            <span class="font-body text-body-md aura-muted" data-design-text-token="body-md">Adjusts training vs validation sample ratio.</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- All Machine Learning Algorithms Grid -->
+      <section id="algorithms" class="flex flex-col gap-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div class="flex flex-col gap-1">
+            <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg" data-design-text-token="headline-lg">
+              All Machine Learning Algorithms
+            </h2>
+            <p class="font-body text-body-md aura-muted" data-design-text-token="body-md">
+              Select any algorithm to switch the live training stage, re-render the architecture diagram, and test hyperparameter sensitivity.
+            </p>
+          </div>
+          <span class="font-label text-label-sm aura-muted" data-design-text-token="label-sm">
+            8 MODELS // CLICK TO TRAIN
+          </span>
+        </div>
+
+        <div id="algo-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
+
+          <!-- 1. Linear Regression -->
+          <article data-algo="linear" class="algo-card aura-card p-4 flex flex-col justify-between gap-3 cursor-pointer hover:-translate-y-1.5">
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm aura-muted" data-design-text-token="label-sm">01 // REGRESSION</span>
+                <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">show_chart</span>
+              </div>
+              <h3 class="font-body text-title-lg" data-design-text-token="title-lg">Linear &amp; Ridge</h3>
+              <p class="font-body text-body-md aura-muted" data-design-text-token="body-md">
+                Fits continuous hyperplanes with L2 penalty and live residual vectors.
+              </p>
+            </div>
+            <div class="pt-1 flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">TRAIN MODEL</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </div>
+          </article>
+
+          <!-- 2. Logistic Regression -->
+          <article data-algo="logistic" class="algo-card aura-card p-4 flex flex-col justify-between gap-3 cursor-pointer hover:-translate-y-1.5">
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm aura-muted" data-design-text-token="label-sm">02 // PROBABILISTIC</span>
+                <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">ssid_chart</span>
+              </div>
+              <h3 class="font-body text-title-lg" data-design-text-token="title-lg">Logistic Classifier</h3>
+              <p class="font-body text-body-md aura-muted" data-design-text-token="body-md">
+                Sigmoid probability gradients separating binary and multi-class targets.
+              </p>
+            </div>
+            <div class="pt-1 flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">TRAIN MODEL</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </div>
+          </article>
+
+          <!-- 3. Decision Tree -->
+          <article data-algo="tree" class="algo-card aura-card p-4 flex flex-col justify-between gap-3 cursor-pointer hover:-translate-y-1.5">
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm aura-muted" data-design-text-token="label-sm">03 // RULE-BASED</span>
+                <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">account_tree</span>
+              </div>
+              <h3 class="font-body text-title-lg" data-design-text-token="title-lg">Decision Tree</h3>
+              <p class="font-body text-body-md aura-muted" data-design-text-token="body-md">
+                Orthogonal Gini splits that expand deeper as complexity increases.
+              </p>
+            </div>
+            <div class="pt-1 flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">TRAIN MODEL</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </div>
+          </article>
+
+          <!-- 4. Random Forest -->
+          <article data-algo="forest" class="algo-card aura-card p-4 flex flex-col justify-between gap-3 cursor-pointer hover:-translate-y-1.5">
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm aura-muted" data-design-text-token="label-sm">04 // ENSEMBLE</span>
+                <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">forest</span>
+              </div>
+              <h3 class="font-body text-title-lg" data-design-text-token="title-lg">Random Forest</h3>
+              <p class="font-body text-body-md aura-muted" data-design-text-token="body-md">
+                Bagged tree ensemble voting across bootstrapped feature subsets.
+              </p>
+            </div>
+            <div class="pt-1 flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">TRAIN MODEL</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </div>
+          </article>
+
+          <!-- 5. Support Vector Machine -->
+          <article data-algo="svm" class="algo-card aura-card p-4 flex flex-col justify-between gap-3 cursor-pointer hover:-translate-y-1.5">
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm aura-muted" data-design-text-token="label-sm">05 // KERNEL</span>
+                <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">polyline</span>
+              </div>
+              <h3 class="font-body text-title-lg" data-design-text-token="title-lg">SVM (RBF Kernel)</h3>
+              <p class="font-body text-body-md aura-muted" data-design-text-token="body-md">
+                Maximizes class margin with highlighted support vector boundaries.
+              </p>
+            </div>
+            <div class="pt-1 flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">TRAIN MODEL</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </div>
+          </article>
+
+          <!-- 6. K-Nearest Neighbors -->
+          <article data-algo="knn" class="algo-card aura-card p-4 flex flex-col justify-between gap-3 cursor-pointer hover:-translate-y-1.5">
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm aura-muted" data-design-text-token="label-sm">06 // INSTANCE</span>
+                <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">hub</span>
+              </div>
+              <h3 class="font-body text-title-lg" data-design-text-token="title-lg">K-Nearest (KNN)</h3>
+              <p class="font-body text-body-md aura-muted" data-design-text-token="body-md">
+                Voronoi neighborhood voting controlled directly by K complexity.
+              </p>
+            </div>
+            <div class="pt-1 flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">TRAIN MODEL</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </div>
+          </article>
+
+          <!-- 7. K-Means Clustering -->
+          <article data-algo="kmeans" class="algo-card aura-card p-4 flex flex-col justify-between gap-3 cursor-pointer hover:-translate-y-1.5">
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm aura-muted" data-design-text-token="label-sm">07 // UNSUPERVISED</span>
+                <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">scatter_plot</span>
+              </div>
+              <h3 class="font-body text-title-lg" data-design-text-token="title-lg">K-Means Clustering</h3>
+              <p class="font-body text-body-md aura-muted" data-design-text-token="body-md">
+                Iterative centroid convergence partitioning unlabeled feature space.
+              </p>
+            </div>
+            <div class="pt-1 flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">TRAIN MODEL</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </div>
+          </article>
+
+          <!-- 8. Neural Network (MLP) -->
+          <article data-algo="mlp" class="algo-card aura-card p-4 flex flex-col justify-between gap-3 cursor-pointer hover:-translate-y-1.5 ring-2 ring-light-primary">
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">08 // DEEP LEARNING</span>
+                <span class="material-symbols-outlined text-[20px] text-accent" aria-hidden="true">neurology</span>
+              </div>
+              <h3 class="font-body text-title-lg" data-design-text-token="title-lg">Neural Net (MLP)</h3>
+              <p class="font-body text-body-md aura-muted" data-design-text-token="body-md">
+                Multi-layer perceptron with live forward-pass synaptic pulses.
+              </p>
+            </div>
+            <div class="pt-1 flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">ACTIVE MODEL</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Custom-Input Architecture Diagram & Live Loss Curve Chamber -->
+      <section id="architecture-lab" class="flex flex-col gap-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div class="flex flex-col gap-1">
+            <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg" data-design-text-token="headline-lg">
+              Live Architecture &amp; Custom Input Diagram
+            </h2>
+            <p class="font-body text-body-md aura-muted text-balance" data-design-text-token="body-md">
+              Automatically maps your uploaded CSV/JSON columns into the selected algorithm&#39;s network, tree, or cluster diagram alongside real-time loss.
+            </p>
+          </div>
+          <span id="arch-telemetry" class="font-label text-label-sm aura-muted tabular-nums" data-design-text-token="label-sm">
+            INPUTS: 4 // HIDDEN: 8 // OUTPUTS: 3
+          </span>
+        </div>
+
+        <div class="aura-card p-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Custom Input Schema & Diagnostics (4 cols) -->
+          <div class="lg:col-span-4 flex flex-col justify-between gap-4">
+            <div class="aura-card-alt p-4 flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <span class="font-body text-label-lg" data-design-text-token="label-lg">Detected Features</span>
+                <span id="schema-col-count" class="font-label text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">4 COLS</span>
+              </div>
+              <ul id="feature-schema-list" class="flex flex-col gap-2 font-label text-label-sm">
+                <li class="flex items-center justify-between px-3 py-2 rounded-DEFAULT bg-light-surface-container-lowest text-light-on-surface">
+                  <span>sepal_length</span>
+                  <span class="text-light-primary">FLOAT [0.0–1.0]</span>
+                </li>
+                <li class="flex items-center justify-between px-3 py-2 rounded-DEFAULT bg-light-surface-container-lowest text-light-on-surface">
+                  <span>sepal_width</span>
+                  <span class="text-light-primary">FLOAT [0.0–1.0]</span>
+                </li>
+                <li class="flex items-center justify-between px-3 py-2 rounded-DEFAULT bg-light-surface-container-lowest text-light-on-surface">
+                  <span>petal_length</span>
+                  <span class="text-light-primary">FLOAT [0.0–1.0]</span>
+                </li>
+                <li class="flex items-center justify-between px-3 py-2 rounded-DEFAULT bg-light-surface-container-lowest text-light-on-surface">
+                  <span>species (target)</span>
+                  <span class="text-accent">3 CLASSES</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="aura-card-alt p-4 flex flex-col gap-2">
+              <span class="font-body text-label-lg" data-design-text-token="label-lg">What-If Impact Summary</span>
+              <p id="whatif-summary-text" class="font-body text-body-md aura-muted" data-design-text-token="body-md">
+                At complexity 4 and LR 0.050, validation loss converges smoothly without overfitting.
+              </p>
+            </div>
+          </div>
+
+          <!-- Live Dynamic Architecture Diagram + Loss Curve Canvas (8 cols) -->
+          <div class="lg:col-span-8 relative min-h-[360px] bg-dark-surface-container-lowest overflow-hidden" style="border-radius: var(--aura-radius-md);">
+            <canvas id="arch-canvas" class="w-full h-full block"></canvas>
+
+            <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
+              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-light-inverse-surface/90 text-light-inverse-on-surface font-label text-label-sm tabular-nums" data-design-text-token="label-sm">
+                <span class="w-2 h-2 rounded-full bg-accent"></span>
+                <span>DYNAMIC DIAGRAM</span>
+              </span>
+              <span id="arch-loss-hud" class="px-3 py-1 rounded-full bg-light-inverse-surface/90 text-light-inverse-on-surface font-label text-label-sm tabular-nums" data-design-text-token="label-sm">
+                TRAIN LOSS: 0.084 // VAL LOSS: 0.098
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="w-full max-w-[1280px] mx-auto px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-light-outline-variant/40">
+      <span class="font-label text-label-sm aura-muted" data-design-text-token="label-sm">AURA ML STUDIO // INTERACTIVE TRAINING ENGINE</span>
+      <span class="font-label text-label-sm aura-muted tabular-nums" data-design-text-token="label-sm">CSV &amp; JSON READY • 8 ALGORITHMS • LIVE DIAGRAMS</span>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const styleNames = ['sculpted', 'swiss', 'kinetic', 'obsidian'];
+      const appRoot = document.getElementById('app-root');
+      const styleTabs = document.querySelectorAll('.style-tab');
+      const randomizeStyleBtn = document.getElementById('randomize-style-btn');
+
+      function setDesignStyle(style) {
+        appRoot.setAttribute('data-style', style);
+        styleTabs.forEach((tab) => {
+          const isMatch = tab.getAttribute('data-style-choice') === style;
+          tab.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+          tab.setAttribute('tabindex', isMatch ? '0' : '-1');
+          if (isMatch) {
+            tab.classList.add('aura-primary-btn');
+            tab.classList.remove('aura-muted');
+          } else {
+            tab.classList.remove('aura-primary-btn');
+            tab.classList.add('aura-muted');
+          }
+        });
+      }
+
+      styleTabs.forEach((tab) => {
+        tab.addEventListener('click', () => setDesignStyle(tab.getAttribute('data-style-choice')));
+      });
+
+      randomizeStyleBtn.addEventListener('click', () => {
+        const current = appRoot.getAttribute('data-style');
+        const nextIdx = (styleNames.indexOf(current) + 1) % styleNames.length;
+        setDesignStyle(styleNames[nextIdx]);
+      });
+
+      // Sample Datasets + Custom CSV/JSON Parser
+      const sampleDatasets = {
+        iris: {
+          name: 'IRIS_FLOWERS.CSV',
+          rows: 180,
+          cols: ['sepal_length', 'sepal_width', 'petal_length', 'species (target)'],
+          classes: 3,
+          mode: 'classification'
+        },
+        housing: {
+          name: 'BOSTON_HOUSING.CSV',
+          rows: 506,
+          cols: ['med_income', 'rooms_avg', 'tax_rate', 'price_usd (target)'],
+          classes: 1,
+          mode: 'regression'
+        },
+        churn: {
+          name: 'SAAS_CHURN.JSON',
+          rows: 1240,
+          cols: ['monthly_spend', 'tenure_mo', 'support_tickets', 'churned (target)'],
+          classes: 2,
+          mode: 'classification'
+        }
+      };
+
+      const algoMeta = {
+        linear: { code: 'ALGO 01 // LINEAR & RIDGE REGRESSION', short: 'RIDGE', caption: 'Continuous hyperplane regression with live L2 regularization and residual error vectors.' },
+        logistic: { code: 'ALGO 02 // LOGISTIC CLASSIFIER', short: 'LOGISTIC', caption: 'Sigmoid probability contours separating classes with smooth linear decision boundaries.' },
+        tree: { code: 'ALGO 03 // DECISION TREE', short: 'DEC TREE', caption: 'Orthogonal Gini impurity splits partitioning feature space into rectangular leaves.' },
+        forest: { code: 'ALGO 04 // RANDOM FOREST', short: 'FOREST', caption: 'Bagged ensemble of decision trees voting across bootstrapped feature subsets.' },
+        svm: { code: 'ALGO 05 // SVM (RBF KERNEL)', short: 'SVM RBF', caption: 'Maximum-margin kernel classifier with highlighted support vectors.' },
+        knn: { code: 'ALGO 06 // K-NEAREST NEIGHBORS', short: 'KNN', caption: 'Non-parametric Voronoi neighborhood voting controlled by K complexity.' },
+        kmeans: { code: 'ALGO 07 // K-MEANS CLUSTERING', short: 'K-MEANS', caption: 'Unsupervised centroid convergence assigning points to nearest cluster centers.' },
+        mlp: { code: 'ALGO 08 // NEURAL NETWORK (MLP)', short: 'MLP NET', caption: 'Multi-layer perceptron sculpting non-linear decision contours with live synaptic pulses.' }
+      };
+
+      let activeDataset = { ...sampleDatasets.iris };
+      let activeAlgo = 'mlp';
+      let currentEpoch = 42;
+      let isTraining = true;
+      let learningRate = 0.05;
+      let complexity = 4;
+      let regularization = 0.15;
+      let trainSplit = 80;
+      let transforms = { impute: true, normalize: true, outliers: false, pca: false };
+      let dataPoints = [];
+      let pulsePhase = 0;
+
+      // DOM References
+      const stageCanvas = document.getElementById('ml-stage-canvas');
+      const sCtx = stageCanvas.getContext('2d');
+      const archCanvas = document.getElementById('arch-canvas');
+      const aCtx = archCanvas.getContext('2d');
+
+      const datasetFileInput = document.getElementById('dataset-file-input');
+      const activeDatasetName = document.getElementById('active-dataset-name');
+      const datasetShapeBadge = document.getElementById('dataset-shape-badge');
+      const featureSchemaList = document.getElementById('feature-schema-list');
+      const schemaColCount = document.getElementById('schema-col-count');
+      const cleanStatusReadout = document.getElementById('clean-status-readout');
+
+      const stageAlgoCode = document.getElementById('stage-algo-code');
+      const stageMetricsHud = document.getElementById('stage-metrics-hud');
+      const stageAlgoCaption = document.getElementById('stage-algo-caption');
+      const fitRegimeBadge = document.getElementById('fit-regime-badge');
+      const headerEpochText = document.getElementById('header-epoch-text');
+      const epochScrubber = document.getElementById('epoch-scrubber');
+      const playPauseBtn = document.getElementById('play-pause-train-btn');
+      const playPauseIcon = document.getElementById('play-pause-train-icon');
+
+      const lrSlider = document.getElementById('lr-slider');
+      const lrReadout = document.getElementById('lr-readout');
+      const complexitySlider = document.getElementById('complexity-slider');
+      const complexityReadout = document.getElementById('complexity-readout');
+      const regSlider = document.getElementById('reg-slider');
+      const regReadout = document.getElementById('reg-readout');
+      const splitSlider = document.getElementById('split-slider');
+      const splitReadout = document.getElementById('split-readout');
+
+      const pipeIngestStat = document.getElementById('pipe-ingest-stat');
+      const pipeCleanStat = document.getElementById('pipe-clean-stat');
+      const pipeTransformStat = document.getElementById('pipe-transform-stat');
+      const pipeSplitStat = document.getElementById('pipe-split-stat');
+      const pipeTrainAlgo = document.getElementById('pipe-train-algo');
+      const pipeTrainStat = document.getElementById('pipe-train-stat');
+      const pipeEvalStat = document.getElementById('pipe-eval-stat');
+      const pipelineSplitReadout = document.getElementById('pipeline-split-readout');
+
+      const archTelemetry = document.getElementById('arch-telemetry');
+      const archLossHud = document.getElementById('arch-loss-hud');
+      const whatifSummary = document.getElementById('whatif-summary-text');
+
+      function generatePointsFromDataset(customPoints) {
+        dataPoints = [];
+        if (customPoints && customPoints.length > 0) {
+          dataPoints = customPoints.slice(0, 120);
+          return;
+        }
+        const count = 90;
+        for (let i = 0; i < count; i++) {
+          const cls = i % Math.max(2, activeDataset.classes);
+          const angle = (cls * Math.PI * 2) / Math.max(2, activeDataset.classes) + (Math.random() - 0.5) * 1.4;
+          const rad = 0.16 + Math.random() * 0.24;
+          const x = Math.max(0.08, Math.min(0.92, 0.5 + Math.cos(angle) * rad + (Math.random() - 0.5) * 0.1));
+          const y = Math.max(0.1, Math.min(0.9, 0.5 + Math.sin(angle) * rad + (Math.random() - 0.5) * 0.1));
+          dataPoints.push({ x, y, cls });
+        }
+      }
+
+      function computeMetrics() {
+        const epochProgress = Math.min(1, currentEpoch / 65);
+        const lrPenalty = learningRate > 0.22 ? (learningRate - 0.22) * 0.45 : 0;
+        const overfitGap = Math.max(0, (complexity - 5) * 0.025 - regularization * 0.08);
+        const underfitPenalty = complexity < 2 ? 0.11 : 0;
+        const transformBonus = (transforms.normalize ? 0.03 : 0) + (transforms.impute ? 0.02 : 0) + (transforms.outliers ? 0.015 : 0);
+
+        const baseAcc = 0.68 + epochProgress * 0.25 + transformBonus - underfitPenalty - lrPenalty;
+        const trainAcc = Math.min(99.4, Math.max(52, (baseAcc + overfitGap * 0.6) * 100));
+        const valAcc = Math.min(98.2, Math.max(50, (baseAcc - overfitGap) * 100));
+        const trainLoss = Math.max(0.024, 0.85 * Math.exp(-epochProgress * 2.6) + lrPenalty + underfitPenalty * 0.8);
+        const valLoss = Math.max(0.038, trainLoss + overfitGap * 0.9);
+
+        let regime = 'BALANCED FIT';
+        if (complexity <= 2 && regularization > 0.45) regime = 'UNDERFITTING';
+        else if (overfitGap > 0.045) regime = 'OVERFITTING';
+        else if (learningRate > 0.28) regime = 'LR OSCILLATING';
+
+        return { trainAcc, valAcc, trainLoss, valLoss, regime };
+      }
+
+      function updateAllReadouts() {
+        const m = computeMetrics();
+        const inputCols = Math.max(2, activeDataset.cols.length - 1);
+        const hiddenUnits = complexity * 2;
+        const outputUnits = Math.max(1, activeDataset.classes);
+
+        activeDatasetName.textContent = activeDataset.name;
+        datasetShapeBadge.textContent = `${activeDataset.rows} ROWS × ${activeDataset.cols.length} COLS`;
+        schemaColCount.textContent = `${activeDataset.cols.length} COLS`;
+
+        headerEpochText.textContent = `EPOCH ${String(currentEpoch).padStart(2, '0')} // ${isTraining ? 'LIVE' : 'PAUSED'}`;
+        stageMetricsHud.textContent = `ACC: ${m.valAcc.toFixed(1)}% // LOSS: ${m.trainLoss.toFixed(3)}`;
+        fitRegimeBadge.textContent = m.regime;
+
+        const trainRows = Math.round((activeDataset.rows * trainSplit) / 100);
+        const testRows = activeDataset.rows - trainRows;
+        pipeIngestStat.textContent = `${activeDataset.rows} × ${activeDataset.cols.length}`;
+        pipeCleanStat.textContent = transforms.impute ? '0 NULLS' : 'RAW NULLS';
+        pipeTransformStat.textContent = transforms.normalize ? 'NORM [0,1]' : 'UNSCALED';
+        pipeSplitStat.textContent = `${trainRows} / ${testRows}`;
+        pipeTrainAlgo.textContent = `${algoMeta[activeAlgo].short} [${inputCols}-${hiddenUnits}-${outputUnits}]`;
+        pipeTrainStat.textContent = `LR: ${learningRate.toFixed(3)}`;
+        pipeEvalStat.textContent = `F1: ${(m.valAcc / 100).toFixed(2)}`;
+        pipelineSplitReadout.textContent = `SPLIT: ${trainSplit}/${100 - trainSplit} // VAL ACC: ${m.valAcc.toFixed(1)}%`;
+
+        archTelemetry.textContent = `INPUTS: ${inputCols} // HIDDEN: ${hiddenUnits} // OUTPUTS: ${outputUnits}`;
+        archLossHud.textContent = `TRAIN LOSS: ${m.trainLoss.toFixed(3)} // VAL LOSS: ${m.valLoss.toFixed(3)}`;
+
+        if (m.regime === 'OVERFITTING') {
+          whatifSummary.textContent = `Complexity ${complexity} with low L2 (${regularization.toFixed(2)}) is memorizing training noise. Increase Regularization or lower Complexity.`;
+        } else if (m.regime === 'UNDERFITTING') {
+          whatifSummary.textContent = `Complexity ${complexity} with high L2 (${regularization.toFixed(2)}) is too rigid. Increase Model Complexity to capture non-linear patterns.`;
+        } else if (m.regime === 'LR OSCILLATING') {
+          whatifSummary.textContent = `Learning rate ${learningRate.toFixed(3)} is causing gradient overshoot. Lower Learning Rate for smoother convergence.`;
+        } else {
+          whatifSummary.textContent = `At complexity ${complexity} and LR ${learningRate.toFixed(3)}, validation loss (${m.valLoss.toFixed(3)}) tracks training loss cleanly.`;
+        }
+      }
+
+      function renderSchemaList() {
+        featureSchemaList.innerHTML = '';
+        activeDataset.cols.slice(0, 5).forEach((colName, idx) => {
+          const isTarget = idx === activeDataset.cols.length - 1;
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between px-3 py-2 rounded-DEFAULT bg-light-surface-container-lowest text-light-on-surface';
+          li.innerHTML = `<span class="truncate max-w-[160px]">${colName}</span><span class="${isTarget ? 'text-accent' : 'text-light-primary'}">${isTarget ? (activeDataset.classes + ' TARGET') : (transforms.normalize ? 'NORM [0–1]' : 'RAW FLOAT')}</span>`;
+          featureSchemaList.appendChild(li);
+        });
+      }
+
+      // Custom CSV & JSON File Upload Handler
+      datasetFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const text = String(ev.target.result || '').trim();
+          let cols = ['feature_1', 'feature_2', 'target'];
+          let rowCount = 100;
+          let parsedPoints = [];
+
+          try {
+            if (file.name.toLowerCase().endsWith('.json')) {
+              const json = JSON.parse(text);
+              const arr = Array.isArray(json) ? json : (json.data || [json]);
+              if (arr.length > 0 && typeof arr[0] === 'object') {
+                cols = Object.keys(arr[0]);
+                rowCount = arr.length;
+                parsedPoints = arr.slice(0, 100).map((row, idx) => {
+                  const v1 = parseFloat(row[cols[0]]) || (idx % 10) / 10;
+                  const v2 = parseFloat(row[cols[1]]) || ((idx * 3) % 10) / 10;
+                  return { x: 0.1 + (Math.abs(v1) % 1) * 0.8, y: 0.1 + (Math.abs(v2) % 1) * 0.8, cls: idx % 3 };
+                });
+              }
+            } else {
+              const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+              if (lines.length > 1) {
+                cols = lines[0].split(',').map((c) => c.trim().replace(/^"|"$/g, ''));
+                rowCount = lines.length - 1;
+                parsedPoints = lines.slice(1, 101).map((line, idx) => {
+                  const parts = line.split(',');
+                  const v1 = parseFloat(parts[0]);
+                  const v2 = parseFloat(parts[1]);
+                  return {
+                    x: Number.isFinite(v1) ? 0.1 + (Math.abs(Math.sin(v1)) * 0.8) : 0.15 + Math.random() * 0.7,
+                    y: Number.isFinite(v2) ? 0.1 + (Math.abs(Math.cos(v2)) * 0.8) : 0.15 + Math.random() * 0.7,
+                    cls: idx % 3
+                  };
+                });
+              }
+            }
+          } catch (_) {}
+
+          activeDataset = {
+            name: file.name.toUpperCase(),
+            rows: rowCount,
+            cols,
+            classes: 3,
+            mode: 'classification'
+          };
+          generatePointsFromDataset(parsedPoints);
+          renderSchemaList();
+          currentEpoch = 1;
+          epochScrubber.value = 1;
+          updateAllReadouts();
+        };
+        reader.readAsText(file);
+      });
+
+      // Sample Dataset Buttons
+      document.querySelectorAll('.sample-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-sample');
+          activeDataset = { ...sampleDatasets[key] };
+          document.querySelectorAll('.sample-btn').forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+          generatePointsFromDataset();
+          renderSchemaList();
+          updateAllReadouts();
+        });
+      });
+
+      // Clean & Transform Buttons
+      document.querySelectorAll('.transform-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-transform');
+          transforms[key] = !transforms[key];
+          const on = transforms[key];
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          btn.querySelector('span:last-child').textContent = on ? 'ON' : 'OFF';
+          if (on) {
+            btn.classList.add('aura-primary-btn');
+            btn.classList.remove('aura-card-alt');
+          } else {
+            btn.classList.remove('aura-primary-btn');
+            btn.classList.add('aura-card-alt');
+          }
+          const activeCount = Object.values(transforms).filter(Boolean).length;
+          cleanStatusReadout.textContent = `${activeCount} TRANSFORMS ACTIVE`;
+          renderSchemaList();
+          updateAllReadouts();
+        });
+      });
+
+      // Algorithm Selection Cards
+      document.querySelectorAll('.algo-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          activeAlgo = card.getAttribute('data-algo');
+          const meta = algoMeta[activeAlgo];
+          stageAlgoCode.textContent = meta.code;
+          stageAlgoCaption.textContent = meta.caption;
+
+          document.querySelectorAll('.algo-card').forEach((c) => {
+            c.classList.remove('ring-2', 'ring-light-primary');
+            const label = c.querySelector('.pt-1 span:first-child');
+            if (label) label.textContent = 'TRAIN MODEL';
+          });
+          card.classList.add('ring-2', 'ring-light-primary');
+          const activeLabel = card.querySelector('.pt-1 span:first-child');
+          if (activeLabel) activeLabel.textContent = 'ACTIVE MODEL';
+
+          currentEpoch = 15;
+          epochScrubber.value = 15;
+          updateAllReadouts();
+        });
+      });
+
+      // Hyperparameter Sliders
+      lrSlider.addEventListener('input', (e) => {
+        learningRate = Number(e.target.value) / 240;
+        lrReadout.textContent = learningRate.toFixed(3);
+        updateAllReadouts();
+      });
+
+      complexitySlider.addEventListener('input', (e) => {
+        complexity = Number(e.target.value);
+        complexityReadout.textContent = `DEPTH: ${complexity}`;
+        updateAllReadouts();
+      });
+
+      regSlider.addEventListener('input', (e) => {
+        regularization = Number(e.target.value) / 100;
+        regReadout.textContent = regularization.toFixed(2);
+        updateAllReadouts();
+      });
+
+      splitSlider.addEventListener('input', (e) => {
+        trainSplit = Number(e.target.value);
+        splitReadout.textContent = `${trainSplit}%`;
+        updateAllReadouts();
+      });
+
+      epochScrubber.addEventListener('input', (e) => {
+        currentEpoch = Number(e.target.value);
+        updateAllReadouts();
+      });
+
+      playPauseBtn.addEventListener('click', () => {
+        isTraining = !isTraining;
+        playPauseIcon.textContent = isTraining ? 'pause' : 'play_arrow';
+        updateAllReadouts();
+      });
+
+      document.getElementById('train-retrain-btn').addEventListener('click', () => {
+        currentEpoch = 1;
+        epochScrubber.value = 1;
+        isTraining = true;
+        playPauseIcon.textContent = 'pause';
+        updateAllReadouts();
+      });
+
+      document.getElementById('reset-ml-btn').addEventListener('click', () => {
+        learningRate = 0.05;
+        lrSlider.value = 12;
+        lrReadout.textContent = '0.050';
+        complexity = 4;
+        complexitySlider.value = 4;
+        complexityReadout.textContent = 'DEPTH: 4';
+        regularization = 0.15;
+        regSlider.value = 15;
+        regReadout.textContent = '0.15';
+        trainSplit = 80;
+        splitSlider.value = 80;
+        splitReadout.textContent = '80%';
+        currentEpoch = 42;
+        epochScrubber.value = 42;
+        updateAllReadouts();
+      });
+
+      // Live Stage Canvas: Decision Boundary + Scatter + Regression/Clusters
+      function resizeCanvases() {
+        const sRect = stageCanvas.parentElement.getBoundingClientRect();
+        if (sRect.width > 0 && sRect.height > 0) {
+          stageCanvas.width = sRect.width;
+          stageCanvas.height = sRect.height;
+        }
+        const aRect = archCanvas.parentElement.getBoundingClientRect();
+        if (aRect.width > 0 && aRect.height > 0) {
+          archCanvas.width = aRect.width;
+          archCanvas.height = aRect.height;
+        }
+      }
+
+      const classColors = ['#436CF5', '#FF5168', '#91A7FF'];
+
+      function renderStage() {
+        if (stageCanvas.width === 0) resizeCanvases();
+        const w = stageCanvas.width;
+        const h = stageCanvas.height;
+
+        sCtx.fillStyle = '#0B0F11';
+        sCtx.fillRect(0, 0, w, h);
+
+        // Subtle coordinate grid
+        sCtx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+        sCtx.lineWidth = 1;
+        for (let gx = 40; gx < w; gx += 48) {
+          sCtx.beginPath(); sCtx.moveTo(gx, 0); sCtx.lineTo(gx, h); sCtx.stroke();
+        }
+        for (let gy = 40; gy < h; gy += 48) {
+          sCtx.beginPath(); sCtx.moveTo(0, gy); sCtx.lineTo(w, gy); sCtx.stroke();
+        }
+
+        const prog = Math.min(1, currentEpoch / 60);
+        const wobble = (complexity / 8) * (1 - regularization * 0.7) * 28 * prog;
+
+        // Draw algorithm-specific decision boundary / curve
+        sCtx.save();
+        if (activeAlgo === 'linear') {
+          sCtx.beginPath();
+          const y1 = h * (0.78 - prog * 0.15);
+          const y2 = h * (0.22 + prog * 0.12);
+          sCtx.moveTo(30, y1);
+          sCtx.lineTo(w - 30, y2);
+          sCtx.strokeStyle = '#436CF5';
+          sCtx.lineWidth = 3;
+          sCtx.stroke();
+        } else if (activeAlgo === 'tree' || activeAlgo === 'forest') {
+          const splits = Math.max(2, complexity + 1);
+          sCtx.strokeStyle = 'rgba(145, 167, 255, 0.55)';
+          sCtx.lineWidth = 2;
+          for (let s = 1; s < splits; s++) {
+            const sx = (w / splits) * s;
+            sCtx.beginPath(); sCtx.moveTo(sx, 20); sCtx.lineTo(sx, h - 20); sCtx.stroke();
+            if (s % 2 === 0) {
+              const sy = h * (0.35 + (s * 0.12) % 0.4);
+              sCtx.beginPath(); sCtx.moveTo(sx - w / splits, sy); sCtx.lineTo(sx, sy); sCtx.stroke();
+            }
+          }
+        } else {
+          // Smooth non-linear decision contour
+          sCtx.beginPath();
+          for (let x = 0; x <= w; x += 10) {
+            const nx = x / w;
+            const y = h * 0.5 + Math.sin(nx * Math.PI * (1.2 + complexity * 0.35) + pulsePhase * 0.25) * wobble;
+            if (x === 0) sCtx.moveTo(x, y);
+            else sCtx.lineTo(x, y);
+          }
+          sCtx.strokeStyle = '#FF5168';
+          sCtx.lineWidth = 2.5;
+          sCtx.stroke();
+
+          // Margin / secondary contour
+          sCtx.beginPath();
+          for (let x = 0; x <= w; x += 10) {
+            const nx = x / w;
+            const y = h * 0.5 + Math.sin(nx * Math.PI * (1.2 + complexity * 0.35) + pulsePhase * 0.25) * wobble - 34;
+            if (x === 0) sCtx.moveTo(x, y);
+            else sCtx.lineTo(x, y);
+          }
+          sCtx.strokeStyle = 'rgba(67, 108, 245, 0.45)';
+          sCtx.setLineDash([5, 5]);
+          sCtx.lineWidth = 1.5;
+          sCtx.stroke();
+        }
+        sCtx.restore();
+
+        // Draw dataset points
+        dataPoints.forEach((pt) => {
+          const px = pt.x * w;
+          const py = pt.y * h;
+          sCtx.beginPath();
+          sCtx.arc(px, py, 5, 0, Math.PI * 2);
+          sCtx.fillStyle = classColors[pt.cls % classColors.length];
+          sCtx.fill();
+          sCtx.lineWidth = 1.5;
+          sCtx.strokeStyle = '#0B0F11';
+          sCtx.stroke();
+        });
+      }
+
+      // Dynamic Architecture & Loss Curve Canvas
+      function renderArchitecture() {
+        if (archCanvas.width === 0) resizeCanvases();
+        const w = archCanvas.width;
+        const h = archCanvas.height;
+
+        aCtx.fillStyle = '#0B0F11';
+        aCtx.fillRect(0, 0, w, h);
+
+        const leftW = w * 0.58;
+        const inputCount = Math.min(5, Math.max(2, activeDataset.cols.length - 1));
+        const hiddenCount = Math.min(7, complexity + 1);
+        const outputCount = Math.max(1, Math.min(4, activeDataset.classes));
+
+        const layers = [inputCount, hiddenCount, Math.max(2, hiddenCount - 1), outputCount];
+        const layerX = [60, leftW * 0.38, leftW * 0.68, leftW - 35];
+
+        // Draw synaptic connections with animated pulse
+        for (let l = 0; l < layers.length - 1; l++) {
+          const n1 = layers[l];
+          const n2 = layers[l + 1];
+          for (let i = 0; i < n1; i++) {
+            const y1 = (h / (n1 + 1)) * (i + 1);
+            for (let j = 0; j < n2; j++) {
+              const y2 = (h / (n2 + 1)) * (j + 1);
+              const activePulse = Math.sin(pulsePhase * 2 - l + i * 0.5 + j * 0.3) > 0.45;
+              aCtx.beginPath();
+              aCtx.moveTo(layerX[l], y1);
+              aCtx.lineTo(layerX[l + 1], y2);
+              aCtx.strokeStyle = activePulse ? 'rgba(67, 108, 245, 0.72)' : 'rgba(145, 167, 255, 0.16)';
+              aCtx.lineWidth = activePulse ? 1.8 : 1;
+              aCtx.stroke();
+            }
+          }
+        }
+
+        // Draw nodes with custom column labels on Input layer
+        layers.forEach((count, lIdx) => {
+          for (let i = 0; i < count; i++) {
+            const x = layerX[lIdx];
+            const y = (h / (count + 1)) * (i + 1);
+            aCtx.beginPath();
+            aCtx.arc(x, y, lIdx === 0 || lIdx === layers.length - 1 ? 8 : 6.5, 0, Math.PI * 2);
+            aCtx.fillStyle = lIdx === layers.length - 1 ? '#FF5168' : '#436CF5';
+            aCtx.fill();
+            aCtx.lineWidth = 2;
+            aCtx.strokeStyle = '#EFF1F5';
+            aCtx.stroke();
+
+            if (lIdx === 0 && activeDataset.cols[i]) {
+              aCtx.fillStyle = '#C4C5D7';
+              aCtx.font = '11px "Fira Code", monospace';
+              aCtx.fillText(activeDataset.cols[i].slice(0, 10), 12, y - 12);
+            }
+          }
+        });
+
+        // Right-side Live Training vs Validation Loss Curve
+        const chartX = leftW + 25;
+        const chartW = w - chartX - 24;
+        const chartY = 64;
+        const chartH = h - 104;
+
+        aCtx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        aCtx.strokeRect(chartX, chartY, chartW, chartH);
+
+        // Train Loss (Cobalt)
+        aCtx.beginPath();
+        for (let step = 0; step <= 40; step++) {
+          const t = step / 40;
+          const x = chartX + t * chartW;
+          const lossVal = 0.85 * Math.exp(-t * (1.8 + currentEpoch / 45)) + 0.04;
+          const y = chartY + chartH - Math.min(0.95, lossVal) * chartH;
+          if (step === 0) aCtx.moveTo(x, y);
+          else aCtx.lineTo(x, y);
+        }
+        aCtx.strokeStyle = '#436CF5';
+        aCtx.lineWidth = 2.5;
+        aCtx.stroke();
+
+        // Validation Loss (Coral)
+        const overfit = Math.max(0, (complexity - 5) * 0.03 - regularization * 0.06);
+        aCtx.beginPath();
+        for (let step = 0; step <= 40; step++) {
+          const t = step / 40;
+          const x = chartX + t * chartW;
+          const lossVal = 0.88 * Math.exp(-t * (1.6 + currentEpoch / 50)) + 0.06 + t * overfit;
+          const y = chartY + chartH - Math.min(0.95, lossVal) * chartH;
+          if (step === 0) aCtx.moveTo(x, y);
+          else aCtx.lineTo(x, y);
+        }
+        aCtx.strokeStyle = '#FF5168';
+        aCtx.lineWidth = 2.5;
+        aCtx.stroke();
+      }
+
+      let frameTick = 0;
+      function loop() {
+        pulsePhase += 0.04;
+        frameTick++;
+        if (isTraining && frameTick % 14 === 0) {
+          currentEpoch = currentEpoch >= 100 ? 1 : currentEpoch + 1;
+          epochScrubber.value = currentEpoch;
+          updateAllReadouts();
+        }
+        renderStage();
+        renderArchitecture();
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('resize', resizeCanvases);
+      resizeCanvases();
+      generatePointsFromDataset();
+      renderSchemaList();
+      updateAllReadouts();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+
+
+</body></html>

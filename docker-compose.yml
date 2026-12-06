@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  # SenseML Backend API Service
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: senseml_api
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=true
+      - DATABASE_URL=postgresql+asyncpg://senseml:senseml@db:5432/senseml
+      - DATABASE_URL_SYNC=postgresql://senseml:senseml@db:5432/senseml
+      - SECRET_KEY=replace-with-a-real-secured-key-in-production
+    volumes:
+      - uploads_data:/app/uploads
+      - models_data:/app/models
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # PostgreSQL Database Service
+  db:
+    image: postgres:15-alpine
+    container_name: senseml_db
+    environment:
+      - POSTGRES_USER=senseml
+      - POSTGRES_PASSWORD=senseml
+      - POSTGRES_DB=senseml
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U senseml -d senseml"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  uploads_data:
+  models_data:

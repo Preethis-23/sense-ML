@@ -149,6 +149,29 @@ Sense-ML/
 
 ---
 
+## 🚀 CI/CD Pipeline (GitHub Actions)
+
+SenseML includes an automated Linux-based CI/CD pipeline running on `ubuntu-latest`:
+- **Automated Testing**: Runs 23 unit & integration tests across API, intelligence engines, and repositories with `pytest`.
+- **Docker Validation**: Builds and smoke-tests the multi-stage production Docker image on every push and pull request.
+- **Documentation**: Detailed pipeline architecture and workflow specs are available in [`docs/CI_CD.md`](file:///c:/Users/preethis/Projects/Sense-ML/docs/CI_CD.md).
+
+---
+
+## 🚀 CI/CD Pipeline & Automated Verification
+
+SenseML features a Linux-based **GitHub Actions** CI/CD pipeline configured in [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
+
+- **Linux Runner**: Executes on `ubuntu-latest`.
+- **Triggers**: Automated validation on every `push` and `pull_request` against `master` and `main` branches.
+- **Automated Testing**: Installs Linux system packages (`libpq-dev`, `build-essential`) and Python dependencies with pip caching, executing the full 23-test Pytest suite.
+- **Docker Validation**: Builds the multi-stage production Docker image and runs container smoke tests to verify entrypoint integrity.
+- **Zero Cloud Deployment**: Container validation runs strictly in testing mode with zero unauthorized external cloud pushes.
+
+For full technical details, see the [CI/CD Documentation](docs/CI_CD.md).
+
+---
+
 ## ⚡ Quickstart & How to Run
 
 ### 1. Prerequisites

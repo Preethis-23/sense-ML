@@ -1,0 +1,640 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SenseML — Dataset Ingestion &amp; Diagnostics</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'teal-deep': '#085E73',
+            'teal-ocean': '#0E7C94',
+            'teal-soft': '#D8EEF2',
+            'peach-blush': '#ECC8B4',
+            'peach-warm': '#E2B49A',
+            'peach-pale': '#F7EAE2',
+            'ivory-canvas': '#FAF7F4',
+            'ivory-card': '#FFFFFF',
+            'ivory-border': '#E6DDD6',
+            'ink': '#14181F',
+            'ink-muted': '#4B5563',
+            'emerald-ok': '#0F766E',
+            'emerald-bg': '#CCFBF1',
+            'amber-flag': '#B45309',
+            'amber-bg': '#FEF3C7'
+          },
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'sans-serif'],
+            body: ['Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    .hero-atmosphere {
+      background: linear-gradient(125deg, #064E60 0%, #085E73 48%, #3B8B96 76%, #ECC8B4 100%);
+    }
+
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes orbitSpinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes waveShift {
+      0% { stroke-dashoffset: 0; }
+      100% { stroke-dashoffset: -120; }
+    }
+
+    @keyframes cinemaSweep {
+      0% { transform: translateX(-120%); opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translateX(250%); opacity: 0; }
+    }
+
+    .orbit-cw {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: orbitSpin 26s linear infinite;
+    }
+
+    .orbit-ccw {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: orbitSpinReverse 18s linear infinite;
+    }
+
+    .float-gentle {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+
+    .wave-flow {
+      stroke-dasharray: 8 4;
+      animation: waveShift 6s linear infinite;
+    }
+
+    .cinema-sweep {
+      animation: cinemaSweep 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orbit-cw, .orbit-ccw, .float-gentle, .wave-flow, .cinema-sweep {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-ivory-canvas text-ink font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Atmospheric Teal-to-Peach Hero Stage -->
+    <section class="hero-atmosphere relative overflow-hidden">
+      <div id="cinemaSweepBar" class="hidden pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent"></div>
+
+      <!-- Top Navigation Bar (Matching Reference Pill & Clean Nav) -->
+      <header class="max-w-[1360px] mx-auto px-5 lg:px-8 py-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <circle cx="10" cy="11" r="4" fill="#FFFFFF"></circle>
+            <circle cx="20" cy="9" r="3" fill="#ECC8B4"></circle>
+            <circle cx="19" cy="19" r="4.5" fill="#FFFFFF"></circle>
+            <circle cx="9" cy="21" r="2.8" fill="#ECC8B4"></circle>
+            <path d="M10 11L20 9L19 19L9 21Z" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.5"></path>
+          </svg>
+          <span class="font-display font-bold text-[20px] tracking-tight text-white">SenseML</span>
+        </div>
+
+        <nav aria-label="Pipeline navigation" class="hidden lg:flex items-center gap-5 px-5 py-2 rounded-full bg-teal-deep/90 text-[12px] font-medium tracking-wide text-white">
+          <a href="#ingest" aria-current="page" class="text-peach-blush font-semibold">INGESTION</a>
+          <a href="#audit" class="hover:text-peach-blush transition-colors">QUALITY AUDIT</a>
+          <a href="#target" class="hover:text-peach-blush transition-colors">TASK &amp; TARGET</a>
+          <a href="#features" class="hover:text-peach-blush transition-colors">FEATURES</a>
+          <a href="#train" class="hover:text-peach-blush transition-colors">LEADERBOARD</a>
+          <a href="#explain" class="hover:text-peach-blush transition-colors">EXPLAINABILITY</a>
+          <a href="#export" class="hover:text-peach-blush transition-colors">EXPORT</a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <span class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-deep/90 text-white text-[12px] font-medium">
+            <span class="w-2 h-2 rounded-full bg-peach-blush"></span>
+            Dr. Elena Vance
+          </span>
+          <button type="button" class="px-5 py-2 rounded-full bg-ivory-card text-ink font-display font-semibold text-[12px] tracking-wider uppercase shadow-sm hover:bg-peach-pale transition-all duration-200 active:scale-[0.98]">
+            Run Quality Audit
+          </button>
+        </div>
+      </header>
+
+      <!-- Hero Split: Editorial Headline + Motion-Picture Orbital Dropzone -->
+      <div class="max-w-[1360px] mx-auto px-5 lg:px-8 pt-4 pb-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Left 6 Cols: Headline, Subtitle & Warm Peach Pill Actions -->
+        <div class="lg:col-span-6 flex flex-col gap-5">
+          <div class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-teal-deep/90 text-white text-[12px] font-mono">
+            <span>STAGE 01</span>
+            <span class="text-peach-blush">•</span>
+            <span id="heroFilename">telco_churn_v4.csv</span>
+          </div>
+
+          <h1 class="font-display font-semibold text-[36px] lg:text-[44px] leading-tight tracking-tight text-white text-balance">
+            Your next ML model starts with clean data.
+          </h1>
+
+          <p class="text-[15px] leading-relaxed text-white max-w-lg text-pretty">
+            Drop any CSV or Excel workbook up to 50 MB. SenseML profiles schema types, flags duplicates, and prepares your automated quality audit in seconds.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button type="button" id="heroUploadBtn" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-peach-blush hover:bg-peach-warm text-ink font-display font-semibold text-[13px] tracking-wide uppercase transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
+              <span>Upload Dataset</span>
+            </button>
+
+            <div class="flex items-center gap-1.5 bg-teal-deep/75 p-1 rounded-full">
+              <button type="button" data-sample="telco" class="sample-pill px-3 py-1.5 rounded-full bg-white text-ink font-mono text-[11px] font-medium transition-all">telco_churn</button>
+              <button type="button" data-sample="credit" class="sample-pill px-3 py-1.5 rounded-full text-white hover:text-peach-blush font-mono text-[11px] font-medium transition-all">credit_risk</button>
+              <button type="button" data-sample="housing" class="sample-pill px-3 py-1.5 rounded-full text-white hover:text-peach-blush font-mono text-[11px] font-medium transition-all">housing_idx</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 6 Cols: Interactive Motion-Picture Orbital Dropzone Card -->
+        <div class="lg:col-span-6 flex justify-center lg:justify-end">
+          <div id="dropZone" tabindex="0" role="button" aria-label="Drop CSV or Excel dataset up to 50 megabytes" class="w-full max-w-xl bg-ivory-card/95 border border-ivory-border rounded-2xl p-6 shadow-lg cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+            <input id="fileInput" type="file" accept=".csv,.tsv,.xlsx,.xls" class="hidden">
+
+            <div class="flex flex-col sm:flex-row items-center gap-6">
+              <!-- Animated Motion-Picture Orbital Graphic -->
+              <div class="relative w-32 h-32 shrink-0 flex items-center justify-center float-gentle">
+                <svg viewBox="0 0 140 140" class="w-32 h-32" aria-hidden="true">
+                  <g class="orbit-cw">
+                    <circle cx="70" cy="70" r="56" fill="none" stroke="#0E7C94" stroke-opacity="0.25" stroke-width="1.5" stroke-dasharray="6 4"></circle>
+                    <circle cx="70" cy="14" r="5" fill="#0E7C94"></circle>
+                    <circle cx="126" cy="70" r="4" fill="#ECC8B4"></circle>
+                  </g>
+                  <g class="orbit-ccw">
+                    <circle cx="70" cy="70" r="38" fill="none" stroke="#14181F" stroke-opacity="0.18" stroke-width="1.5"></circle>
+                    <circle cx="32" cy="70" r="4" fill="#14181F"></circle>
+                  </g>
+                  <circle cx="70" cy="70" r="24" fill="#085E73"></circle>
+                </svg>
+                <span class="material-symbols-outlined text-[24px] text-white absolute" aria-hidden="true">cloud_upload</span>
+              </div>
+
+              <!-- Dropzone Status & Live Signal Wave -->
+              <div class="flex-1 flex flex-col gap-2 text-center sm:text-left">
+                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                  <span id="dropTitle" class="font-display font-semibold text-[16px] text-ink">telco_churn_v4.csv</span>
+                  <span id="dropSizeBadge" class="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-peach-pale text-ink font-medium">14.2 MB</span>
+                </div>
+                <p id="dropSub" class="text-[13px] text-ink-muted">
+                  Drag &amp; drop CSV, TSV, or Excel here, or click to browse (max 50 MB).
+                </p>
+                <!-- Animated Telemetry Signal Line -->
+                <svg viewBox="0 0 260 28" class="w-full h-7 mt-1" aria-hidden="true">
+                  <path d="M0 18 Q 30 6, 65 16 T 130 14 T 195 10 T 260 16" fill="none" stroke="#0E7C94" stroke-width="2" class="wave-flow"></path>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Warm Ivory Diagnostics Workspace -->
+    <main class="max-w-[1360px] w-full mx-auto px-5 lg:px-8 py-8 flex flex-col gap-6">
+
+      <!-- 4-Metric Telemetry Strip + Interactive Schema Ring -->
+      <section aria-label="Dataset summary and schema composition" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+        <!-- Left 7 Cols: 4 Crisp Ivory Metric Tiles -->
+        <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-4 items-stretch">
+          <article class="bg-ivory-card border border-ivory-border rounded-xl p-4 flex flex-col justify-between transition-transform duration-200 hover:-translate-y-0.5">
+            <span class="font-mono text-[11px] text-ink-muted uppercase">Row count</span>
+            <p id="kpiRows" class="font-display font-bold text-[26px] text-ink tabular-nums mt-2">48,920</p>
+            <span id="kpiRowsSub" class="font-mono text-[11px] text-emerald-ok mt-1">100% indexed</span>
+          </article>
+
+          <article class="bg-ivory-card border border-ivory-border rounded-xl p-4 flex flex-col justify-between transition-transform duration-200 hover:-translate-y-0.5">
+            <span class="font-mono text-[11px] text-ink-muted uppercase">Columns</span>
+            <p id="kpiCols" class="font-display font-bold text-[26px] text-ink tabular-nums mt-2">18</p>
+            <span id="kpiColsSub" class="font-mono text-[11px] text-ink-muted mt-1">11 num · 7 cat</span>
+          </article>
+
+          <article class="bg-ivory-card border border-ivory-border rounded-xl p-4 flex flex-col justify-between transition-transform duration-200 hover:-translate-y-0.5">
+            <span class="font-mono text-[11px] text-ink-muted uppercase">Memory</span>
+            <p id="kpiMem" class="font-display font-bold text-[26px] text-ink tabular-nums mt-2">14.2 MB</p>
+            <div class="w-full h-1.5 rounded-full bg-ivory-canvas overflow-hidden mt-2">
+              <div id="memBar" class="h-full bg-teal-ocean rounded-full transition-all duration-500" style="width: 28%"></div>
+            </div>
+          </article>
+
+          <article class="bg-ivory-card border border-ivory-border rounded-xl p-4 flex flex-col justify-between transition-transform duration-200 hover:-translate-y-0.5">
+            <span class="font-mono text-[11px] text-ink-muted uppercase">Duplicates</span>
+            <p id="kpiDupes" class="font-display font-bold text-[26px] text-ink tabular-nums mt-2">14</p>
+            <span id="kpiDupesSub" class="font-mono text-[11px] text-amber-flag mt-1">0.03% flagged</span>
+          </article>
+        </div>
+
+        <!-- Right 5 Cols: Interactive SVG Schema Donut & Type Filter -->
+        <div class="lg:col-span-5 bg-ivory-card border border-ivory-border rounded-xl p-5 flex items-center gap-5">
+          <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+            <svg viewBox="0 0 120 120" class="w-24 h-24 -rotate-90" role="img" aria-label="Schema type distribution donut">
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#FAF7F4" stroke-width="14"></circle>
+              <circle id="segFloat" cx="60" cy="60" r="46" fill="none" stroke="#0E7C94" stroke-width="14" stroke-dasharray="112 289" stroke-dashoffset="0" class="transition-all duration-500"></circle>
+              <circle id="segInt" cx="60" cy="60" r="46" fill="none" stroke="#14181F" stroke-width="14" stroke-dasharray="64 289" stroke-dashoffset="-112" class="transition-all duration-500"></circle>
+              <circle id="segCat" cx="60" cy="60" r="46" fill="none" stroke="#E2B49A" stroke-width="14" stroke-dasharray="96 289" stroke-dashoffset="-176" class="transition-all duration-500"></circle>
+              <circle id="segBool" cx="60" cy="60" r="46" fill="none" stroke="#0F766E" stroke-width="14" stroke-dasharray="17 289" stroke-dashoffset="-272" class="transition-all duration-500"></circle>
+            </svg>
+            <span id="donutTotal" class="font-display font-bold text-[18px] text-ink tabular-nums absolute">18</span>
+          </div>
+
+          <div class="flex-1 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="font-display font-semibold text-[14px] text-ink">Data type breakdown</span>
+              <span class="font-mono text-[11px] text-ink-muted">Filter grid</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5" id="typeFilters">
+              <button type="button" data-type="ALL" class="type-chip px-2.5 py-1 rounded-full bg-teal-deep text-white font-mono text-[11px] transition-colors">ALL (<span class="cnt">18</span>)</button>
+              <button type="button" data-type="FLOAT64" class="type-chip px-2.5 py-1 rounded-full bg-ivory-canvas border border-ivory-border text-ink font-mono text-[11px] hover:border-teal-ocean transition-colors">FLOAT64 (<span class="cnt">7</span>)</button>
+              <button type="button" data-type="INT64" class="type-chip px-2.5 py-1 rounded-full bg-ivory-canvas border border-ivory-border text-ink font-mono text-[11px] hover:border-teal-ocean transition-colors">INT64 (<span class="cnt">4</span>)</button>
+              <button type="button" data-type="CAT" class="type-chip px-2.5 py-1 rounded-full bg-ivory-canvas border border-ivory-border text-ink font-mono text-[11px] hover:border-teal-ocean transition-colors">CAT (<span class="cnt">6</span>)</button>
+              <button type="button" data-type="BOOL" class="type-chip px-2.5 py-1 rounded-full bg-ivory-canvas border border-ivory-border text-ink font-mono text-[11px] hover:border-teal-ocean transition-colors">BOOL (<span class="cnt">1</span>)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Column Distribution Inspector -->
+      <section aria-label="Column distribution inspector" class="bg-ivory-card border border-ivory-border rounded-xl px-5 py-4 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="material-symbols-outlined text-[20px] text-teal-ocean" aria-hidden="true">analytics</span>
+          <span class="font-mono text-[12px] text-ink-muted">INSPECTING</span>
+          <span id="inspName" class="font-mono font-semibold text-[14px] text-ink">monthly_charges</span>
+          <span id="inspBadge" class="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-teal-soft text-teal-deep font-medium">FLOAT64</span>
+          <span id="inspRole" class="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-peach-pale text-ink">Predictive feature</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-5 w-full lg:w-auto justify-between lg:justify-end">
+          <div id="inspStats" class="flex flex-wrap items-center gap-4 font-mono text-[12px] text-ink-muted tabular-nums"></div>
+          <div id="inspBars" class="flex items-end gap-1 h-9 px-2.5 py-1 rounded-lg bg-ivory-canvas border border-ivory-border"></div>
+        </div>
+      </section>
+
+      <!-- Interactive Data Preview Table -->
+      <section aria-label="Data preview table" class="bg-ivory-card border border-ivory-border rounded-xl overflow-hidden flex flex-col">
+        <div class="px-5 py-3.5 border-b border-ivory-border flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <h2 class="font-display font-semibold text-[16px] text-ink">Data preview</h2>
+            <span id="previewBadge" class="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-ivory-canvas border border-ivory-border text-ink-muted tabular-nums">Showing 8 of 48,920 rows</span>
+          </div>
+
+          <div class="relative w-full sm:w-64">
+            <span class="material-symbols-outlined text-[16px] text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input id="gridSearch" type="search" placeholder="Filter preview rows..." class="w-full pl-9 pr-3 py-1.5 rounded-full bg-ivory-canvas border border-ivory-border text-ink font-body text-[13px] placeholder:text-ink-muted focus:border-teal-ocean focus:ring-0">
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead id="gridHead" class="bg-ivory-canvas border-b border-ivory-border"></thead>
+            <tbody id="gridBody" class="divide-y divide-ivory-border"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const datasets = {
+        telco: {
+          filename: 'telco_churn_v4.csv',
+          size: '14.2 MB',
+          memPct: 28,
+          rows: '48,920',
+          rowsSub: '100% indexed',
+          cols: 18,
+          colsSub: '11 num · 7 cat',
+          dupes: '14',
+          dupesSub: '0.03% flagged',
+          counts: { ALL: 18, FLOAT64: 7, INT64: 4, CAT: 6, BOOL: 1 },
+          columns: [
+            { key: 'customer_id', label: 'customer_id', type: 'CAT', role: 'Identifier', hist: [90, 88, 92, 89, 91, 90, 87, 93], stats: [['Unique', '48,906'], ['Nulls', '0.0%']] },
+            { key: 'tenure_months', label: 'tenure_months', type: 'INT64', role: 'Predictive feature', hist: [95, 52, 44, 38, 41, 49, 63, 84], stats: [['Mean', '32.4'], ['Range', '1–72'], ['Nulls', '0.0%']] },
+            { key: 'contract_type', label: 'contract_type', type: 'CAT', role: 'Predictive feature', hist: [95, 42, 46, 0, 0, 0, 0, 0], stats: [['Unique', '3'], ['Mode', 'Monthly'], ['Nulls', '0.0%']] },
+            { key: 'monthly_charges', label: 'monthly_charges', type: 'FLOAT64', role: 'Predictive feature', hist: [82, 45, 58, 74, 88, 94, 68, 34], stats: [['Mean', '$64.76'], ['Std', '30.09'], ['Skew', '-0.22']] },
+            { key: 'total_charges', label: 'total_charges', type: 'FLOAT64', role: 'Predictive feature', hist: [96, 68, 49, 36, 28, 21, 15, 9], stats: [['Mean', '$2,283'], ['Nulls', '0.2%'], ['Skew', '0.96']] },
+            { key: 'churn_label', label: 'churn_label', type: 'BOOL', role: 'Target candidate', hist: [92, 34, 0, 0, 0, 0, 0, 0], stats: [['False', '73.5%'], ['True', '26.5%'], ['Nulls', '0.0%']] }
+          ],
+          rowsData: [
+            { customer_id: 'CUS-90412', tenure_months: 34, contract_type: 'One year', monthly_charges: 89.40, total_charges: 3039.60, churn_label: 'False' },
+            { customer_id: 'CUS-90413', tenure_months: 2, contract_type: 'Month-to-month', monthly_charges: 70.70, total_charges: 151.65, churn_label: 'True' },
+            { customer_id: 'CUS-90414', tenure_months: 45, contract_type: 'Two year', monthly_charges: 42.30, total_charges: 1840.75, churn_label: 'False' },
+            { customer_id: 'CUS-90415', tenure_months: 8, contract_type: 'Month-to-month', monthly_charges: 99.65, total_charges: 820.50, churn_label: 'True' },
+            { customer_id: 'CUS-90416', tenure_months: 61, contract_type: 'Two year', monthly_charges: 104.80, total_charges: 6392.80, churn_label: 'False' },
+            { customer_id: 'CUS-90417', tenure_months: 11, contract_type: 'Month-to-month', monthly_charges: 54.15, total_charges: 595.65, churn_label: 'False' },
+            { customer_id: 'CUS-90418', tenure_months: 5, contract_type: 'Month-to-month', monthly_charges: 84.90, total_charges: 424.50, churn_label: 'True' },
+            { customer_id: 'CUS-90419', tenure_months: 29, contract_type: 'One year', monthly_charges: 61.25, total_charges: 1776.25, churn_label: 'False' }
+          ]
+        },
+        credit: {
+          filename: 'credit_default_risk.xlsx',
+          size: '28.6 MB',
+          memPct: 57,
+          rows: '120,450',
+          rowsSub: 'Sheet: loans_q4',
+          cols: 24,
+          colsSub: '16 num · 8 cat',
+          dupes: '0',
+          dupesSub: 'Zero duplicates',
+          counts: { ALL: 24, FLOAT64: 10, INT64: 6, CAT: 7, BOOL: 1 },
+          columns: [
+            { key: 'loan_id', label: 'loan_id', type: 'CAT', role: 'Identifier', hist: [90, 91, 89, 90, 92, 88, 91, 90], stats: [['Unique', '120,450'], ['Nulls', '0.0%']] },
+            { key: 'fico_score', label: 'fico_score', type: 'INT64', role: 'Predictive feature', hist: [12, 28, 54, 86, 94, 72, 41, 18], stats: [['Mean', '698'], ['Range', '510–850'], ['Nulls', '0.0%']] },
+            { key: 'dti_ratio', label: 'dti_ratio', type: 'FLOAT64', role: 'Predictive feature', hist: [22, 48, 76, 92, 79, 51, 29, 14], stats: [['Mean', '18.4%'], ['Std', '8.2%'], ['Nulls', '1.4%']] },
+            { key: 'loan_amount', label: 'loan_amount', type: 'FLOAT64', role: 'Predictive feature', hist: [38, 72, 94, 81, 63, 44, 29, 19], stats: [['Mean', '$15,400'], ['Std', '$9,120'], ['Nulls', '0.0%']] },
+            { key: 'grade', label: 'grade', type: 'CAT', role: 'Predictive feature', hist: [62, 95, 84, 53, 31, 18, 9, 0], stats: [['Unique', '7'], ['Mode', 'B (29%)'], ['Nulls', '0.0%']] },
+            { key: 'defaulted', label: 'defaulted', type: 'BOOL', role: 'Target candidate', hist: [96, 18, 0, 0, 0, 0, 0, 0], stats: [['False', '85.8%'], ['True', '14.2%'], ['Nulls', '0.0%']] }
+          ],
+          rowsData: [
+            { loan_id: 'LN-44019', fico_score: 712, dti_ratio: 14.2, loan_amount: 18500, grade: 'B', defaulted: 'False' },
+            { loan_id: 'LN-44020', fico_score: 638, dti_ratio: 28.9, loan_amount: 24000, grade: 'D', defaulted: 'True' },
+            { loan_id: 'LN-44021', fico_score: 764, dti_ratio: 9.8, loan_amount: 12000, grade: 'A', defaulted: 'False' },
+            { loan_id: 'LN-44022', fico_score: 675, dti_ratio: 21.5, loan_amount: 15000, grade: 'C', defaulted: 'False' },
+            { loan_id: 'LN-44023', fico_score: 592, dti_ratio: 33.4, loan_amount: 9500, grade: 'E', defaulted: 'True' },
+            { loan_id: 'LN-44024', fico_score: 731, dti_ratio: 16.1, loan_amount: 21000, grade: 'B', defaulted: 'False' },
+            { loan_id: 'LN-44025', fico_score: 688, dti_ratio: 19.7, loan_amount: 14200, grade: 'C', defaulted: 'False' },
+            { loan_id: 'LN-44026', fico_score: 615, dti_ratio: 26.8, loan_amount: 19800, grade: 'D', defaulted: 'True' }
+          ]
+        },
+        housing: {
+          filename: 'housing_price_index.csv',
+          size: '6.8 MB',
+          memPct: 14,
+          rows: '21,613',
+          rowsSub: '100% indexed',
+          cols: 14,
+          colsSub: '11 num · 3 cat',
+          dupes: '3',
+          dupesSub: '0.01% flagged',
+          counts: { ALL: 14, FLOAT64: 6, INT64: 5, CAT: 3, BOOL: 0 },
+          columns: [
+            { key: 'parcel_id', label: 'parcel_id', type: 'CAT', role: 'Identifier', hist: [90, 89, 91, 90, 88, 92, 90, 89], stats: [['Unique', '21,610'], ['Nulls', '0.0%']] },
+            { key: 'sqft_living', label: 'sqft_living', type: 'INT64', role: 'Predictive feature', hist: [24, 68, 95, 81, 49, 27, 12, 6], stats: [['Mean', '2,079'], ['Skew', '1.47'], ['Nulls', '0.0%']] },
+            { key: 'bedrooms', label: 'bedrooms', type: 'INT64', role: 'Predictive feature', hist: [8, 34, 96, 72, 24, 9, 3, 1], stats: [['Mean', '3.37'], ['Median', '3'], ['Nulls', '0.0%']] },
+            { key: 'lat_coord', label: 'lat_coord', type: 'FLOAT64', role: 'Spatial feature', hist: [18, 36, 62, 88, 94, 71, 42, 21], stats: [['Mean', '47.56'], ['Std', '0.14'], ['Nulls', '0.0%']] },
+            { key: 'zip_cluster', label: 'zip_cluster', type: 'CAT', role: 'Predictive feature', hist: [64, 82, 71, 90, 58, 76, 69, 48], stats: [['Unique', '70'], ['Nulls', '0.0%']] },
+            { key: 'sale_price', label: 'sale_price', type: 'FLOAT64', role: 'Target candidate', hist: [42, 88, 96, 64, 38, 21, 11, 5], stats: [['Mean', '$540k'], ['Median', '$450k'], ['Nulls', '0.0%']] }
+          ],
+          rowsData: [
+            { parcel_id: 'KC-71293', sqft_living: 1180, bedrooms: 3, lat_coord: 47.5112, zip_cluster: '98178', sale_price: 221900 },
+            { parcel_id: 'KC-64141', sqft_living: 2570, bedrooms: 3, lat_coord: 47.7210, zip_cluster: '98125', sale_price: 538000 },
+            { parcel_id: 'KC-56315', sqft_living: 770, bedrooms: 2, lat_coord: 47.7379, zip_cluster: '98028', sale_price: 180000 },
+            { parcel_id: 'KC-24872', sqft_living: 1960, bedrooms: 4, lat_coord: 47.5208, zip_cluster: '98136', sale_price: 604000 },
+            { parcel_id: 'KC-19544', sqft_living: 1680, bedrooms: 3, lat_coord: 47.6168, zip_cluster: '98074', sale_price: 510000 },
+            { parcel_id: 'KC-72375', sqft_living: 5420, bedrooms: 4, lat_coord: 47.6561, zip_cluster: '98053', sale_price: 1225000 },
+            { parcel_id: 'KC-13214', sqft_living: 1715, bedrooms: 3, lat_coord: 47.3097, zip_cluster: '98003', sale_price: 257500 },
+            { parcel_id: 'KC-20080', sqft_living: 1060, bedrooms: 3, lat_coord: 47.4095, zip_cluster: '98198', sale_price: 291850 }
+          ]
+        }
+      };
+
+      let activeKey = 'telco';
+      let activeType = 'ALL';
+      let selectedCol = 'monthly_charges';
+      let sortState = { key: null, dir: 'none' };
+
+      const gridSearch = document.getElementById('gridSearch');
+      const gridHead = document.getElementById('gridHead');
+      const gridBody = document.getElementById('gridBody');
+      const dropZone = document.getElementById('dropZone');
+      const fileInput = document.getElementById('fileInput');
+      const heroUploadBtn = document.getElementById('heroUploadBtn');
+      const cinemaSweepBar = document.getElementById('cinemaSweepBar');
+
+      function playSweep() {
+        cinemaSweepBar.classList.remove('hidden', 'cinema-sweep');
+        void cinemaSweepBar.offsetWidth;
+        cinemaSweepBar.classList.add('cinema-sweep');
+      }
+
+      function renderDonut(ds) {
+        const total = ds.cols || 1;
+        const C = 289;
+        const lens = [
+          ['segFloat', (ds.counts.FLOAT64 / total) * C],
+          ['segInt', (ds.counts.INT64 / total) * C],
+          ['segCat', (ds.counts.CAT / total) * C],
+          ['segBool', (ds.counts.BOOL / total) * C]
+        ];
+        let off = 0;
+        lens.forEach(([id, len]) => {
+          const el = document.getElementById(id);
+          el.setAttribute('stroke-dasharray', `${len.toFixed(1)} ${C}`);
+          el.setAttribute('stroke-dashoffset', `${(-off).toFixed(1)}`);
+          off += len;
+        });
+        document.getElementById('donutTotal').textContent = ds.cols;
+      }
+
+      function render() {
+        const ds = datasets[activeKey];
+        document.getElementById('heroFilename').textContent = ds.filename;
+        document.getElementById('dropTitle').textContent = ds.filename;
+        document.getElementById('dropSizeBadge').textContent = ds.size;
+        document.getElementById('kpiRows').textContent = ds.rows;
+        document.getElementById('kpiRowsSub').textContent = ds.rowsSub;
+        document.getElementById('kpiCols').textContent = ds.cols;
+        document.getElementById('kpiColsSub').textContent = ds.colsSub;
+        document.getElementById('kpiMem').textContent = ds.size;
+        document.getElementById('memBar').style.width = ds.memPct + '%';
+        document.getElementById('kpiDupes').textContent = ds.dupes;
+        document.getElementById('kpiDupesSub').textContent = ds.dupesSub;
+        document.getElementById('previewBadge').textContent = `Showing ${ds.rowsData.length} of ${ds.rows} rows`;
+
+        renderDonut(ds);
+
+        document.querySelectorAll('.sample-pill').forEach((b) => {
+          const k = b.getAttribute('data-sample');
+          b.className = k === activeKey
+            ? 'sample-pill px-3 py-1.5 rounded-full bg-white text-ink font-mono text-[11px] font-medium transition-all'
+            : 'sample-pill px-3 py-1.5 rounded-full text-white hover:text-peach-blush font-mono text-[11px] font-medium transition-all';
+        });
+
+        document.querySelectorAll('.type-chip').forEach((b) => {
+          const t = b.getAttribute('data-type');
+          const c = b.querySelector('.cnt');
+          if (c) c.textContent = ds.counts[t];
+          b.className = t === activeType
+            ? 'type-chip px-2.5 py-1 rounded-full bg-teal-deep text-white font-mono text-[11px] transition-colors'
+            : 'type-chip px-2.5 py-1 rounded-full bg-ivory-canvas border border-ivory-border text-ink font-mono text-[11px] hover:border-teal-ocean transition-colors';
+        });
+
+        const visibleCols = ds.columns.filter((c) => activeType === 'ALL' || c.type === activeType);
+        if (!visibleCols.some((c) => c.key === selectedCol) && visibleCols.length > 0) {
+          selectedCol = visibleCols[0].key;
+        }
+        const activeCol = ds.columns.find((c) => c.key === selectedCol) || ds.columns[0];
+        document.getElementById('inspName').textContent = activeCol.label;
+        document.getElementById('inspBadge').textContent = activeCol.type;
+        document.getElementById('inspRole').textContent = activeCol.role;
+        document.getElementById('inspStats').innerHTML = activeCol.stats
+          .map(([k, v]) => `<span>${k} <strong class="text-ink font-semibold">${v}</strong></span>`)
+          .join('');
+        document.getElementById('inspBars').innerHTML = activeCol.hist
+          .map((h) => `<span class="w-2 rounded-t-sm bg-teal-ocean transition-all duration-300" style="height: ${Math.max(12, h)}%"></span>`)
+          .join('');
+
+        gridHead.innerHTML = `<tr>${visibleCols.map((col) => {
+          const isSel = col.key === selectedCol;
+          const sortDir = sortState.key === col.key ? sortState.dir : 'none';
+          const spark = col.hist.slice(0, 6).map((h, i) =>
+            `<rect x="${i * 5}" y="${14 - Math.round((h / 100) * 12)}" width="3" height="${Math.max(2, Math.round((h / 100) * 12))}" rx="1" fill="${isSel ? '#085E73' : '#9CA3AF'}"/>`
+          ).join('');
+          return `
+            <th scope="col" aria-sort="${sortDir}" data-col="${col.key}" class="px-4 py-3 cursor-pointer select-none whitespace-nowrap transition-colors ${isSel ? 'bg-peach-pale/60' : 'hover:bg-peach-pale/30'}">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-[12px] font-semibold text-ink">${col.label}</span>
+                  <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-teal-soft text-teal-deep">${col.type}</span>
+                </div>
+                <svg width="28" height="14" viewBox="0 0 28 14" aria-hidden="true" class="shrink-0">${spark}</svg>
+              </div>
+            </th>
+          `;
+        }).join('')}</tr>`;
+
+        const q = (gridSearch.value || '').trim().toLowerCase();
+        let rows = ds.rowsData.filter((r) => !q || visibleCols.some((c) => String(r[c.key]).toLowerCase().includes(q)));
+
+        if (sortState.key) {
+          rows = [...rows].sort((a, b) => {
+            const av = a[sortState.key];
+            const bv = b[sortState.key];
+            if (typeof av === 'number' && typeof bv === 'number') {
+              return sortState.dir === 'ascending' ? av - bv : bv - av;
+            }
+            return sortState.dir === 'ascending'
+              ? String(av).localeCompare(String(bv))
+              : String(bv).localeCompare(String(av));
+          });
+        }
+
+        gridBody.innerHTML = rows.map((row) => `
+          <tr class="transition-colors hover:bg-peach-pale/25">
+            ${visibleCols.map((col) => {
+              const val = row[col.key];
+              const isNum = col.type === 'FLOAT64' || col.type === 'INT64';
+              let displayVal = val;
+              if (['monthly_charges', 'total_charges', 'loan_amount', 'sale_price'].includes(col.key)) {
+                displayVal = '$' + Number(val).toLocaleString('en-US', { minimumFractionDigits: col.type === 'FLOAT64' ? 2 : 0 });
+              }
+              return `
+                <td class="px-4 py-2.5 font-mono text-[12px] text-ink tabular-nums whitespace-nowrap ${isNum ? 'text-right' : ''}">
+                  ${displayVal}
+                </td>
+              `;
+            }).join('')}
+          </tr>
+        `).join('');
+
+        gridHead.querySelectorAll('th[data-col]').forEach((th) => {
+          th.addEventListener('click', () => {
+            const k = th.getAttribute('data-col');
+            if (selectedCol === k) {
+              sortState.key = k;
+              sortState.dir = sortState.dir === 'ascending' ? 'descending' : 'ascending';
+            } else {
+              selectedCol = k;
+              sortState.key = k;
+              sortState.dir = 'ascending';
+            }
+            render();
+          });
+        });
+      }
+
+      document.querySelectorAll('.sample-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeKey = btn.getAttribute('data-sample');
+          activeType = 'ALL';
+          sortState = { key: null, dir: 'none' };
+          selectedCol = datasets[activeKey].columns[3].key;
+          playSweep();
+          render();
+        });
+      });
+
+      document.querySelectorAll('.type-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeType = btn.getAttribute('data-type');
+          render();
+        });
+      });
+
+      gridSearch.addEventListener('input', render);
+      heroUploadBtn.addEventListener('click', () => fileInput.click());
+      dropZone.addEventListener('click', () => fileInput.click());
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('ring-2', 'ring-teal-ocean');
+      });
+      dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('ring-2', 'ring-teal-ocean');
+      });
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('ring-2', 'ring-teal-ocean');
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) {
+          document.getElementById('dropTitle').textContent = file.name;
+          document.getElementById('heroFilename').textContent = file.name;
+          document.getElementById('dropSizeBadge').textContent = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+          playSweep();
+        }
+      });
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) {
+          document.getElementById('dropTitle').textContent = file.name;
+          document.getElementById('heroFilename').textContent = file.name;
+          document.getElementById('dropSizeBadge').textContent = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+          playSweep();
+        }
+      });
+
+      render();
+    })();
+  </script>
+
+
+</body></html>

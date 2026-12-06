@@ -1,0 +1,897 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aura Kinetic Flagship — Interactive Spatial Cinema</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#E11D48',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#CAD3FF',
+        'light-secondary': '#4D5B94',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#B0BEFE',
+        'light-on-secondary-container': '#3D4C83',
+        'light-tertiary': '#8E0026',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#BA0035',
+        'light-on-tertiary-container': '#FFC7C9',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7F9FD',
+        'light-on-background': '#191C1F',
+        'light-surface': '#F7F9FD',
+        'light-surface-dim': '#D8DADE',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F4F8',
+        'light-surface-container': '#ECEEF2',
+        'light-surface-container-high': '#E6E8EC',
+        'light-surface-container-highest': '#E0E3E6',
+        'light-on-surface': '#191C1F',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#747686',
+        'light-outline-variant': '#C4C5D7',
+        'light-inverse-surface': '#2D3134',
+        'light-inverse-on-surface': '#EFF1F5',
+        'light-inverse-primary': '#B7C4FF',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#CAD3FF',
+        'dark-secondary': '#B7C4FF',
+        'dark-on-secondary': '#1D2C63',
+        'dark-secondary-container': '#35437B',
+        'dark-on-secondary-container': '#A4B2F1',
+        'dark-tertiary': '#FFB3B6',
+        'dark-on-tertiary': '#68001A',
+        'dark-tertiary-container': '#BA0035',
+        'dark-on-tertiary-container': '#FFC7C9',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101417',
+        'dark-on-background': '#E0E3E6',
+        'dark-surface': '#101417',
+        'dark-surface-dim': '#101417',
+        'dark-surface-bright': '#363A3D',
+        'dark-surface-container-lowest': '#0B0F11',
+        'dark-surface-container-low': '#191C1F',
+        'dark-surface-container': '#1D2023',
+        'dark-surface-container-high': '#272A2D',
+        'dark-surface-container-highest': '#323538',
+        'dark-on-surface': '#E0E3E6',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#E0E3E6',
+        'dark-inverse-on-surface': '#2D3134',
+        'dark-inverse-primary': '#2151DA',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Outfit"', 'sans-serif'],
+        'body': ['"Outfit"', 'sans-serif'],
+        'label': ['"Fira Code"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '320ms',
+        'surface-exit': '200ms',
+        'kinetic-morph': '450ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'kinetic-morph': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+        'kinetic-morph': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500&amp;family=Fraunces:opsz,wght@9..144,600&amp;family=Outfit:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    :root {
+      --aura-radius-lg: 24px;
+      --aura-radius-md: 16px;
+      --aura-radius-pill: 9999px;
+      --aura-border: 0px solid transparent;
+      --aura-shadow: 0 20px 45px -15px rgba(25, 28, 31, 0.10);
+      --aura-bg: #F7F9FD;
+      --aura-card-bg: #FFFFFF;
+      --aura-card-alt: #F2F4F8;
+      --aura-text: #191C1F;
+      --aura-text-muted: #434655;
+      --aura-primary: #0037B0;
+      --aura-on-primary: #FFFFFF;
+      --aura-accent: #E11D48;
+      --aura-tilt-x: 0deg;
+      --aura-tilt-y: 0deg;
+      --aura-parallax-scale: 1.04;
+      --aura-motion-speed: 1;
+    }
+
+    #app-root[data-style="swiss"] {
+      --aura-radius-lg: 4px;
+      --aura-radius-md: 4px;
+      --aura-radius-pill: 4px;
+      --aura-border: 1.5px solid #191C1F;
+      --aura-shadow: 6px 6px 0px #191C1F;
+      --aura-bg: #F7F9FD;
+      --aura-card-bg: #FFFFFF;
+      --aura-card-alt: #ECEEF2;
+      --aura-text: #191C1F;
+      --aura-text-muted: #434655;
+      --aura-primary: #0037B0;
+      --aura-on-primary: #FFFFFF;
+    }
+
+    #app-root[data-style="kinetic"] {
+      --aura-radius-lg: 32px;
+      --aura-radius-md: 20px;
+      --aura-radius-pill: 9999px;
+      --aura-border: 1px solid rgba(255, 255, 255, 0.7);
+      --aura-shadow: 0 24px 60px -12px rgba(0, 55, 176, 0.18);
+      --aura-bg: #ECEEF2;
+      --aura-card-bg: rgba(255, 255, 255, 0.78);
+      --aura-card-alt: rgba(242, 244, 248, 0.72);
+      --aura-text: #191C1F;
+      --aura-text-muted: #434655;
+      --aura-primary: #1D4ED8;
+      --aura-on-primary: #FFFFFF;
+    }
+
+    #app-root[data-style="obsidian"] {
+      --aura-radius-lg: 20px;
+      --aura-radius-md: 14px;
+      --aura-radius-pill: 9999px;
+      --aura-border: 1px solid #323538;
+      --aura-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.65);
+      --aura-bg: #101417;
+      --aura-card-bg: #191C1F;
+      --aura-card-alt: #1D2023;
+      --aura-text: #E0E3E6;
+      --aura-text-muted: #C4C5D7;
+      --aura-primary: #B7C4FF;
+      --aura-on-primary: #002682;
+    }
+
+    .aura-surface {
+      background-color: var(--aura-bg);
+      color: var(--aura-text);
+      transition: background-color 320ms cubic-bezier(0.22, 1, 0.36, 1), color 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .aura-card {
+      background-color: var(--aura-card-bg);
+      border-radius: var(--aura-radius-lg);
+      border: var(--aura-border);
+      box-shadow: var(--aura-shadow);
+      color: var(--aura-text);
+      transition: background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+                  border-radius 320ms cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .aura-card-alt {
+      background-color: var(--aura-card-alt);
+      border-radius: var(--aura-radius-md);
+      border: var(--aura-border);
+      color: var(--aura-text);
+      transition: background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+                  border-radius 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .aura-pill {
+      border-radius: var(--aura-radius-pill);
+      transition: border-radius 320ms cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                  background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                  color 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .aura-muted {
+      color: var(--aura-text-muted);
+    }
+
+    .aura-primary-btn {
+      background-color: var(--aura-primary);
+      color: var(--aura-on-primary);
+    }
+
+    .aura-stage-tilt {
+      transform: perspective(1200px) rotateX(var(--aura-tilt-x)) rotateY(var(--aura-tilt-y));
+      transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      will-change: transform;
+    }
+
+    @keyframes kenBurns {
+      0% { transform: scale(1) translate3d(0, 0, 0); }
+      50% { transform: scale(1.07) translate3d(-1.5%, -1%, 0); }
+      100% { transform: scale(1) translate3d(0, 0, 0); }
+    }
+
+    .aura-ken-burns {
+      animation: kenBurns 18s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    .aura-ken-burns.is-paused {
+      animation-play-state: paused;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .aura-ken-burns { animation: none; }
+      .aura-stage-tilt { transform: none; }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div id="app-root" data-style="sculpted" class="aura-surface min-h-[1024px] w-full overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Bar -->
+    <header class="w-full max-w-[1280px] mx-auto px-6 lg:px-8 py-5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 aura-pill aura-primary-btn flex items-center justify-center shadow-sm">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">motion_blur</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-display text-title-lg leading-none" data-design-text-token="title-lg">Aura</span>
+          <span class="font-label text-label-sm aura-muted" data-design-text-token="label-sm">KINETIC FLAGSHIP</span>
+        </div>
+      </div>
+
+      <nav aria-label="Primary" class="hidden md:flex items-center gap-6">
+        <a href="#stage" class="font-body text-label-lg hover:opacity-75 transition-opacity duration-state-change" data-design-text-token="label-lg">Live Stage</a>
+        <a href="#reel" class="font-body text-label-lg hover:opacity-75 transition-opacity duration-state-change" data-design-text-token="label-lg">Motion Reel</a>
+        <a href="#physics" class="font-body text-label-lg hover:opacity-75 transition-opacity duration-state-change" data-design-text-token="label-lg">Style Engine</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <span id="live-fps-badge" class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 aura-pill aura-card-alt font-label text-label-sm tabular-nums" data-design-text-token="label-sm">
+          <span class="w-2 h-2 rounded-full bg-accent"></span>
+          <span>60 FPS LIVE</span>
+        </span>
+        <!-- COMPONENT: button-with-icon -->
+        <button id="randomize-style-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="aura-pill inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-light-tertiary text-light-on-tertiary shadow-sm hover:bg-light-tertiary-container hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-tertiary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+          <span class="font-body text-label-lg" data-design-text-token="label-lg">Swap Style</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Asymmetric Split-Screen Stage -->
+    <main class="w-full max-w-[1280px] mx-auto px-6 lg:px-8 pb-16 flex flex-col gap-12">
+
+      <section id="stage" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-2">
+
+        <!-- Left Column (5 cols): Editorial Headline + Live Style & Motion Controls -->
+        <div class="lg:col-span-5 flex flex-col gap-6">
+          <div class="flex flex-col gap-3">
+            <span class="font-label text-label-sm aura-muted uppercase tracking-wider" data-design-text-token="label-sm">
+              EXHIBITION 04 // REAL-TIME ENGINE
+            </span>
+            <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-balance" data-design-text-token="display-lg">
+              Motion you can sculpt live.
+            </h1>
+            <p class="font-body text-body-lg aura-muted text-pretty max-w-prose" data-design-text-token="body-lg">
+              Switch design languages on the fly, scrub through live-action cinema frames, and drive real-time acoustic waves with every gesture.
+            </p>
+          </div>
+
+          <!-- Live Design Style Swapper (Tabs Component) -->
+          <div id="physics" class="aura-card p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-title-lg" data-design-text-token="title-lg">Design Style</span>
+              <span id="active-style-label" class="font-label text-label-sm aura-muted tabular-nums" data-design-text-token="label-sm">SCULPTED PILL</span>
+            </div>
+
+            <!-- COMPONENT: tabs-horizontal -->
+            <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="flex flex-col gap-3">
+              <div role="tablist" aria-label="Design styles" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 aura-card-alt aura-pill">
+                <button role="tab" data-style-choice="sculpted" aria-selected="true" tabindex="0" class="style-tab aura-pill px-3 py-2 aura-primary-btn font-body text-label-lg text-center">
+                  <span data-design-text-token="label-lg">Sculpted</span>
+                </button>
+                <button role="tab" data-style-choice="swiss" aria-selected="false" tabindex="-1" class="style-tab aura-pill px-3 py-2 aura-muted hover:opacity-80 font-body text-label-lg text-center">
+                  <span data-design-text-token="label-lg">Swiss</span>
+                </button>
+                <button role="tab" data-style-choice="kinetic" aria-selected="false" tabindex="-1" class="style-tab aura-pill px-3 py-2 aura-muted hover:opacity-80 font-body text-label-lg text-center">
+                  <span data-design-text-token="label-lg">Kinetic</span>
+                </button>
+                <button role="tab" data-style-choice="obsidian" aria-selected="false" tabindex="-1" class="style-tab aura-pill px-3 py-2 aura-muted hover:opacity-80 font-body text-label-lg text-center">
+                  <span data-design-text-token="label-lg">Obsidian</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Live Effect Intensity Sliders -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <!-- COMPONENT: slider-continuous -->
+              <label data-component-id="slider-continuous" data-component-type="slider" data-component-variant="continuous" class="flex flex-col gap-2 aura-card-alt p-3.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-body text-label-lg" data-design-text-token="label-lg">Wave Velocity</span>
+                  <span id="velocity-readout" class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">72%</span>
+                </div>
+                <input id="velocity-slider" type="range" min="10" max="150" value="72" step="1" class="w-full h-2 bg-light-surface-container-high rounded-full appearance-none cursor-pointer accent-light-primary">
+              </label>
+
+              <label data-component-id="slider-continuous-depth" data-component-type="slider" data-component-variant="continuous" class="flex flex-col gap-2 aura-card-alt p-3.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-body text-label-lg" data-design-text-token="label-lg">3D Depth Tilt</span>
+                  <span id="depth-readout" class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">65%</span>
+                </div>
+                <input id="depth-slider" type="range" min="0" max="100" value="65" step="1" class="w-full h-2 bg-light-surface-container-high rounded-full appearance-none cursor-pointer accent-light-tertiary">
+              </label>
+            </div>
+
+            <!-- Primary & Secondary Stage Triggers -->
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <!-- COMPONENT: button-primary -->
+              <button id="trigger-burst-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="aura-pill aura-primary-btn inline-flex items-center justify-center gap-2 px-6 py-3 shadow-sm hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bolt</span>
+                <span class="font-body text-label-lg" data-design-text-token="label-lg">Trigger Burst</span>
+              </button>
+
+              <!-- COMPONENT: button-secondary -->
+              <button id="reset-stage-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="aura-pill aura-card-alt inline-flex items-center justify-center gap-2 px-5 py-3 hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+                <span class="font-body text-label-lg" data-design-text-token="label-lg">Reset Stage</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column (7 cols): Interactive Cinematic Stage & Live Scrubber -->
+        <div class="lg:col-span-7 flex flex-col gap-5">
+          <div id="cinematic-stage-card" class="aura-card aura-stage-tilt overflow-hidden p-3 flex flex-col gap-3">
+            <!-- Media Viewport -->
+            <div class="relative w-full aspect-[16/9] overflow-hidden" style="border-radius: var(--aura-radius-md);">
+              <img id="stage-image" src="https://lh3.googleusercontent.com/aida/ALJJyrBVf1UZQ9hAT4L86YEnXof0ik3jNRXsiJJPcY5jq9MZxlNrrKsoM35ETUAVKNuJKGqkHmUC4otr_XWH8igcAbzQqAgsqpNWq0rCDXyqu9RwKfrSLPoup4iea30ZsZKp0e6j3HNPOMvwWzRaGe7zq7K248wE8wjOV7H3-JtkdtZnlT1670YbeR_j9R8VHExiLBqMqW4rJxhhv0VUZnHd1veayE27VJWYLupgDwUTnsQXPYypUFw2QJJyj7capXM" alt="Kinetic Optics — suspended glass prisms refracting cobalt and coral light" class="w-full h-full object-cover aura-ken-burns">
+              <!-- Real-Time Harmonic Soundwave & Particle Canvas -->
+              <canvas id="kinetic-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+              <!-- High-Contrast Floating Telemetry HUD -->
+              <div class="absolute top-4 left-4 right-4 flex items-center justify-between gap-3 pointer-events-none">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-light-inverse-surface/90 text-light-inverse-on-surface shadow-sm">
+                  <span class="w-2 h-2 rounded-full bg-accent"></span>
+                  <span id="stage-scene-code" class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">SCENE 01 // KINETIC OPTICS</span>
+                </div>
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-light-inverse-surface/90 text-light-inverse-on-surface shadow-sm">
+                  <span id="stage-timecode" class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">00:02:14</span>
+                </div>
+              </div>
+
+              <!-- Bottom Caption Bar with Scrim -->
+              <div class="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-4 pointer-events-none">
+                <div class="px-4 py-2.5 rounded-DEFAULT bg-light-inverse-surface/90 text-light-inverse-on-surface max-w-md shadow-sm">
+                  <p id="stage-caption" class="font-body text-body-md" data-design-text-token="body-md">
+                    Refractive prism array responding to live pointer velocity and acoustic harmonics.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Timeline Scrubber & Transport Controls -->
+            <div class="aura-card-alt px-4 py-3 flex flex-col sm:flex-row items-center gap-4">
+              <div class="flex items-center gap-2">
+                <!-- COMPONENT: button-icon -->
+                <button id="play-pause-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Pause motion sequence" class="aura-pill aura-primary-btn inline-flex items-center justify-center w-10 h-10 shadow-sm hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
+                  <span id="play-pause-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">pause</span>
+                </button>
+                <span class="font-label text-label-sm aura-muted tabular-nums" data-design-text-token="label-sm">SCRUB</span>
+              </div>
+
+              <div class="flex-1 w-full flex items-center gap-3">
+                <span class="font-label text-label-sm aura-muted tabular-nums" data-design-text-token="label-sm">00:00</span>
+                <input id="timeline-scrubber" type="range" min="0" max="100" value="14" step="1" aria-label="Timeline scrubber" class="w-full h-2 bg-light-surface-container-highest rounded-full appearance-none cursor-pointer accent-light-tertiary">
+                <span class="font-label text-label-sm aura-muted tabular-nums" data-design-text-token="label-sm">00:16</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Horizontal Interactive Motion Reel (Drag-to-Swap + Click-to-Load) -->
+      <section id="reel" class="flex flex-col gap-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div class="flex flex-col gap-1">
+            <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg" data-design-text-token="headline-lg">
+              Interactive Motion Reel
+            </h2>
+            <p class="font-body text-body-md aura-muted" data-design-text-token="body-md">
+              Click any frame to load it onto the stage, or drag and swap cards to reorder the sequence live.
+            </p>
+          </div>
+          <span class="font-label text-label-sm aura-muted" data-design-text-token="label-sm">
+            DRAG TO REORDER // CLICK TO LOAD
+          </span>
+        </div>
+
+        <div id="reel-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
+
+          <!-- Card 1 -->
+          <!-- COMPONENT: card-interactive -->
+          <article draggable="true" data-scene-index="0" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="reel-card aura-card p-4 flex flex-col justify-between gap-3 cursor-pointer hover:-translate-y-1.5">
+            <div class="flex flex-col gap-3">
+              <div class="relative w-full aspect-[16/9] overflow-hidden" style="border-radius: var(--aura-radius-md);">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBVf1UZQ9hAT4L86YEnXof0ik3jNRXsiJJPcY5jq9MZxlNrrKsoM35ETUAVKNuJKGqkHmUC4otr_XWH8igcAbzQqAgsqpNWq0rCDXyqu9RwKfrSLPoup4iea30ZsZKp0e6j3HNPOMvwWzRaGe7zq7K248wE8wjOV7H3-JtkdtZnlT1670YbeR_j9R8VHExiLBqMqW4rJxhhv0VUZnHd1veayE27VJWYLupgDwUTnsQXPYypUFw2QJJyj7capXM" alt="Kinetic Optics preview" class="w-full h-full object-cover transition-transform duration-kinetic-morph hover:scale-105">
+              </div>
+              <header class="flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-label text-label-sm aura-muted tabular-nums" data-design-text-token="label-sm">01 // OPTICS</span>
+                  <button type="button" class="swap-card-btn p-1 aura-pill aura-card-alt hover:opacity-80" aria-label="Swap card position" title="Swap position">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">swap_horiz</span>
+                  </button>
+                </div>
+                <h3 class="font-body text-title-lg" data-design-text-token="title-lg">Kinetic Optics</h3>
+              </header>
+              <p class="font-body text-body-md aura-muted" data-design-text-token="body-md">
+                Refractive prism array with live pointer parallax.
+              </p>
+            </div>
+            <div class="pt-1 flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">LOAD SCENE</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </div>
+          </article>
+
+          <!-- Card 2 -->
+          <article draggable="true" data-scene-index="1" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="reel-card aura-card p-4 flex flex-col justify-between gap-3 cursor-pointer hover:-translate-y-1.5">
+            <div class="flex flex-col gap-3">
+              <div class="relative w-full aspect-[16/9] overflow-hidden" style="border-radius: var(--aura-radius-md);">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrB1hcSHagg_mHNccPyW_8bHHIkLzzrmFU3X2NRQ4wyslnijosG0J-DKjU2iaxjFqOcx60x1tNzaRxEyDoGMVqEfh_g2WMFHrXmF-Smjnxq3BRXAqUYZvR1EqsfEjKFfLtvX3_2yjDWHilyidFtVWEbKVwqSNl6IbUkuWayazI0Tin9_Q6jLoWV8VKiIJgkyG6lYTxfV56xKVg2gwjIaqw6f6aCJHH1OlHUwbHL2Keb2YVPTrmQTNnDThYBr8gyL" alt="Acoustic Pulse preview" class="w-full h-full object-cover transition-transform duration-kinetic-morph hover:scale-105">
+              </div>
+              <header class="flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-label text-label-sm aura-muted tabular-nums" data-design-text-token="label-sm">02 // AUDIO</span>
+                  <button type="button" class="swap-card-btn p-1 aura-pill aura-card-alt hover:opacity-80" aria-label="Swap card position" title="Swap position">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">swap_horiz</span>
+                  </button>
+                </div>
+                <h3 class="font-body text-title-lg" data-design-text-token="title-lg">Acoustic Pulse</h3>
+              </header>
+              <p class="font-body text-body-md aura-muted" data-design-text-token="body-md">
+                Spatial monolith with harmonic water-wave ripples.
+              </p>
+            </div>
+            <div class="pt-1 flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">LOAD SCENE</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </div>
+          </article>
+
+          <!-- Card 3 -->
+          <article draggable="true" data-scene-index="2" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="reel-card aura-card p-4 flex flex-col justify-between gap-3 cursor-pointer hover:-translate-y-1.5">
+            <div class="flex flex-col gap-3">
+              <div class="relative w-full aspect-[16/9] overflow-hidden" style="border-radius: var(--aura-radius-md);">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAdLL-REzFnQABWDj7acwMWe_Gjgftm9LfY4wkwDrKqvJmRg6TKM1LG9BnEbijahqlOC_tAoZB1i2p-QSxyM7jQc6QiSzMSDquxNQ8vntgt9itbyQk8AFG00IfVqgD0W497pQ-F7w5JXKvFvwP5j9a3rcyxdm_oAu3_GBqA9JgJJajIEHdwgIi_3HdPNlmSGbJWLwW35vBDti1jbRP_PLnztqZxQWVS8cQb9qlh3j81HHjSmEpLxvds4_1bu9PR9A" alt="Chromatic Drift preview" class="w-full h-full object-cover transition-transform duration-kinetic-morph hover:scale-105">
+              </div>
+              <header class="flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-label text-label-sm aura-muted tabular-nums" data-design-text-token="label-sm">03 // MOTION</span>
+                  <button type="button" class="swap-card-btn p-1 aura-pill aura-card-alt hover:opacity-80" aria-label="Swap card position" title="Swap position">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">swap_horiz</span>
+                  </button>
+                </div>
+                <h3 class="font-body text-title-lg" data-design-text-token="title-lg">Chromatic Drift</h3>
+              </header>
+              <p class="font-body text-body-md aura-muted" data-design-text-token="body-md">
+                High-speed silk ribbon choreography in cobalt and coral.
+              </p>
+            </div>
+            <div class="pt-1 flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">LOAD SCENE</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </div>
+          </article>
+
+          <!-- Card 4 -->
+          <article draggable="true" data-scene-index="3" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="reel-card aura-card p-4 flex flex-col justify-between gap-3 cursor-pointer hover:-translate-y-1.5">
+            <div class="flex flex-col gap-3">
+              <div class="relative w-full aspect-[16/9] overflow-hidden" style="border-radius: var(--aura-radius-md);">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrC-RP2c2VB6x-tRe04GBzmf3tJ6alf1YjCJMVvyc8ME_360poWghn_XU5WTcV68FlQimbZV5l4slBzjP40F4I5JowkARPSp7RtStzLQVs20AUW5E4XmNorqZP3V0hrdssYdg9Mf_m_wAVtvk0k90cSgchxrbROZvx425x1I6265IxJD9_6RNderQoAIh7R3JmFq5foBqZDN6JDrp6iiWHsEUk4RGc8y-pO3cJMpYO6YgYmEYzfCUuuEneaUFpA" alt="Spatial Layers preview" class="w-full h-full object-cover transition-transform duration-kinetic-morph hover:scale-105">
+              </div>
+              <header class="flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-label text-label-sm aura-muted tabular-nums" data-design-text-token="label-sm">04 // DEPTH</span>
+                  <button type="button" class="swap-card-btn p-1 aura-pill aura-card-alt hover:opacity-80" aria-label="Swap card position" title="Swap position">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">swap_horiz</span>
+                  </button>
+                </div>
+                <h3 class="font-body text-title-lg" data-design-text-token="title-lg">Spatial Layers</h3>
+              </header>
+              <p class="font-body text-body-md aura-muted text-balance" data-design-text-token="body-md">
+                Floating acrylic planes casting live caustic light.
+              </p>
+            </div>
+            <div class="pt-1 flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">LOAD SCENE</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="w-full max-w-[1280px] mx-auto px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-light-outline-variant/40">
+      <span class="font-label text-label-sm aura-muted" data-design-text-token="label-sm">AURA KINETIC FLAGSHIP // INTERACTIVE EDITION</span>
+      <span class="font-label text-label-sm aura-muted tabular-nums" data-design-text-token="label-sm">4 STYLES • 4 SCENES • LIVE CANVAS</span>
+    </footer>
+
+  </div>
+
+  <script data-stitch-original-script="7d3ab2ef565c80d6===../../images/scene_kinetic_optics.jpg|||aa7d6b81c64cc17b===../../images/scene_acoustic_pulse.jpg|||e04ef8058aec7cfd===../../images/scene_chromatic_drift.jpg|||44051d7ae6d5b07d===../../images/scene_spatial_layers.jpg">
+    (function () {
+      const scenes = [
+        {
+          code: 'SCENE 01 // KINETIC OPTICS',
+          src: 'https://lh3.googleusercontent.com/aida/ALJJyrBVf1UZQ9hAT4L86YEnXof0ik3jNRXsiJJPcY5jq9MZxlNrrKsoM35ETUAVKNuJKGqkHmUC4otr_XWH8igcAbzQqAgsqpNWq0rCDXyqu9RwKfrSLPoup4iea30ZsZKp0e6j3HNPOMvwWzRaGe7zq7K248wE8wjOV7H3-JtkdtZnlT1670YbeR_j9R8VHExiLBqMqW4rJxhhv0VUZnHd1veayE27VJWYLupgDwUTnsQXPYypUFw2QJJyj7capXM',
+          alt: 'Kinetic Optics — suspended glass prisms refracting cobalt and coral light',
+          caption: 'Refractive prism array responding to live pointer velocity and acoustic harmonics.'
+        },
+        {
+          code: 'SCENE 02 // ACOUSTIC PULSE',
+          src: 'https://lh3.googleusercontent.com/aida/ALJJyrB1hcSHagg_mHNccPyW_8bHHIkLzzrmFU3X2NRQ4wyslnijosG0J-DKjU2iaxjFqOcx60x1tNzaRxEyDoGMVqEfh_g2WMFHrXmF-Smjnxq3BRXAqUYZvR1EqsfEjKFfLtvX3_2yjDWHilyidFtVWEbKVwqSNl6IbUkuWayazI0Tin9_Q6jLoWV8VKiIJgkyG6lYTxfV56xKVg2gwjIaqw6f6aCJHH1OlHUwbHL2Keb2YVPTrmQTNnDThYBr8gyL',
+          alt: 'Acoustic Pulse — sculpted monolith with concentric rippled water waves',
+          caption: 'Spatial acoustic monolith driving concentric standing waves across the stage.'
+        },
+        {
+          code: 'SCENE 03 // CHROMATIC DRIFT',
+          src: 'https://lh3.googleusercontent.com/aida/ALJJyrAdLL-REzFnQABWDj7acwMWe_Gjgftm9LfY4wkwDrKqvJmRg6TKM1LG9BnEbijahqlOC_tAoZB1i2p-QSxyM7jQc6QiSzMSDquxNQ8vntgt9itbyQk8AFG00IfVqgD0W497pQ-F7w5JXKvFvwP5j9a3rcyxdm_oAu3_GBqA9JgJJajIEHdwgIi_3HdPNlmSGbJWLwW35vBDti1jbRP_PLnztqZxQWVS8cQb9qlh3j81HHjSmEpLxvds4_1bu9PR9A',
+          alt: 'Chromatic Drift — flowing cobalt blue and coral vermilion silk ribbons',
+          caption: 'High-speed motion-blur choreography in cobalt ink and coral vermilion.'
+        },
+        {
+          code: 'SCENE 04 // SPATIAL LAYERS',
+          src: 'https://lh3.googleusercontent.com/aida/ALJJyrC-RP2c2VB6x-tRe04GBzmf3tJ6alf1YjCJMVvyc8ME_360poWghn_XU5WTcV68FlQimbZV5l4slBzjP40F4I5JowkARPSp7RtStzLQVs20AUW5E4XmNorqZP3V0hrdssYdg9Mf_m_wAVtvk0k90cSgchxrbROZvx425x1I6265IxJD9_6RNderQoAIh7R3JmFq5foBqZDN6JDrp6iiWHsEUk4RGc8y-pO3cJMpYO6YgYmEYzfCUuuEneaUFpA',
+          alt: 'Spatial Layers — floating geometric acrylic planes casting caustic light',
+          caption: 'Multi-plane depth field with real-time caustic refraction and pointer tilt.'
+        }
+      ];
+
+      const styleNames = ['sculpted', 'swiss', 'kinetic', 'obsidian'];
+      const styleLabels = {
+        sculpted: 'SCULPTED PILL',
+        swiss: 'SWISS SHARP',
+        kinetic: 'KINETIC GLASS',
+        obsidian: 'OBSIDIAN CINEMA'
+      };
+
+      const appRoot = document.getElementById('app-root');
+      const styleTabs = document.querySelectorAll('.style-tab');
+      const activeStyleLabel = document.getElementById('active-style-label');
+      const randomizeStyleBtn = document.getElementById('randomize-style-btn');
+
+      const stageCard = document.getElementById('cinematic-stage-card');
+      const stageImage = document.getElementById('stage-image');
+      const stageCode = document.getElementById('stage-scene-code');
+      const stageCaption = document.getElementById('stage-caption');
+      const stageTimecode = document.getElementById('stage-timecode');
+
+      const velocitySlider = document.getElementById('velocity-slider');
+      const velocityReadout = document.getElementById('velocity-readout');
+      const depthSlider = document.getElementById('depth-slider');
+      const depthReadout = document.getElementById('depth-readout');
+
+      const timelineScrubber = document.getElementById('timeline-scrubber');
+      const playPauseBtn = document.getElementById('play-pause-btn');
+      const playPauseIcon = document.getElementById('play-pause-icon');
+      const triggerBurstBtn = document.getElementById('trigger-burst-btn');
+      const resetStageBtn = document.getElementById('reset-stage-btn');
+
+      const reelGrid = document.getElementById('reel-grid');
+      const canvas = document.getElementById('kinetic-canvas');
+      const ctx = canvas.getContext('2d');
+
+      let currentSceneIndex = 0;
+      let isPlaying = true;
+      let waveVelocity = 0.72;
+      let depthFactor = 0.65;
+      let phase = 0;
+      let particles = [];
+
+      function setDesignStyle(style) {
+        appRoot.setAttribute('data-style', style);
+        activeStyleLabel.textContent = styleLabels[style] || style.toUpperCase();
+        styleTabs.forEach((tab) => {
+          const isMatch = tab.getAttribute('data-style-choice') === style;
+          tab.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+          tab.setAttribute('tabindex', isMatch ? '0' : '-1');
+          if (isMatch) {
+            tab.classList.add('aura-primary-btn');
+            tab.classList.remove('aura-muted');
+          } else {
+            tab.classList.remove('aura-primary-btn');
+            tab.classList.add('aura-muted');
+          }
+        });
+        spawnBurst(canvas.width * 0.5, canvas.height * 0.5, 18);
+      }
+
+      styleTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          setDesignStyle(tab.getAttribute('data-style-choice'));
+        });
+      });
+
+      randomizeStyleBtn.addEventListener('click', () => {
+        const current = appRoot.getAttribute('data-style');
+        const nextIdx = (styleNames.indexOf(current) + 1) % styleNames.length;
+        setDesignStyle(styleNames[nextIdx]);
+      });
+
+      function loadScene(idx) {
+        if (idx === currentSceneIndex && stageImage.src.includes(scenes[idx].src.split('/').pop())) return;
+        currentSceneIndex = idx;
+        const scene = scenes[idx];
+        stageImage.style.opacity = '0.35';
+        setTimeout(() => {
+          stageImage.src = scene.src;
+          stageImage.alt = scene.alt;
+          stageCode.textContent = scene.code;
+          stageCaption.textContent = scene.caption;
+          stageImage.style.opacity = '1';
+        }, 120);
+        spawnBurst(canvas.width * 0.5, canvas.height * 0.5, 14);
+      }
+
+      velocitySlider.addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        velocityReadout.textContent = val + '%';
+        waveVelocity = val / 100;
+      });
+
+      depthSlider.addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        depthReadout.textContent = val + '%';
+        depthFactor = val / 100;
+      });
+
+      timelineScrubber.addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        const totalSec = (val / 100) * 16;
+        const mins = '00';
+        const secs = String(Math.floor(totalSec)).padStart(2, '0');
+        const frames = String(Math.floor((totalSec % 1) * 24)).padStart(2, '0');
+        stageTimecode.textContent = `${mins}:${secs}:${frames}`;
+        const sceneIdx = Math.min(3, Math.floor((val / 100) * 4));
+        loadScene(sceneIdx);
+      });
+
+      playPauseBtn.addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        playPauseIcon.textContent = isPlaying ? 'pause' : 'play_arrow';
+        playPauseBtn.setAttribute('aria-label', isPlaying ? 'Pause motion sequence' : 'Play motion sequence');
+        stageImage.classList.toggle('is-paused', !isPlaying);
+      });
+
+      // 3D Pointer Tilt on Stage
+      stageCard.addEventListener('mousemove', (e) => {
+        const rect = stageCard.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        const maxTilt = 7 * depthFactor;
+        appRoot.style.setProperty('--aura-tilt-y', `${(nx * maxTilt).toFixed(2)}deg`);
+        appRoot.style.setProperty('--aura-tilt-x', `${(-ny * maxTilt).toFixed(2)}deg`);
+      });
+
+      stageCard.addEventListener('mouseleave', () => {
+        appRoot.style.setProperty('--aura-tilt-y', '0deg');
+        appRoot.style.setProperty('--aura-tilt-x', '0deg');
+      });
+
+      // Particles & Harmonic Waveform Canvas
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          canvas.width = rect.width;
+          canvas.height = rect.height;
+        }
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function spawnBurst(x, y, count) {
+        const colors = ['#1D4ED8', '#E11D48', '#FFFFFF'];
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+          const speed = 1.8 + Math.random() * 4.2;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            radius: 2 + Math.random() * 3.5,
+            alpha: 1,
+            color: colors[i % colors.length]
+          });
+        }
+      }
+
+      triggerBurstBtn.addEventListener('click', () => {
+        resizeCanvas();
+        spawnBurst(canvas.width * 0.5, canvas.height * 0.5, 28);
+      });
+
+      resetStageBtn.addEventListener('click', () => {
+        setDesignStyle('sculpted');
+        velocitySlider.value = 72;
+        velocityReadout.textContent = '72%';
+        waveVelocity = 0.72;
+        depthSlider.value = 65;
+        depthReadout.textContent = '65%';
+        depthFactor = 0.65;
+        timelineScrubber.value = 14;
+        stageTimecode.textContent = '00:02:14';
+        loadScene(0);
+      });
+
+      function animateCanvas() {
+        if (canvas.width === 0) resizeCanvas();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (isPlaying) {
+          phase += 0.035 * waveVelocity;
+        }
+
+        // Draw subtle harmonic soundwave across bottom third
+        const midY = canvas.height * 0.76;
+        ctx.save();
+        ctx.beginPath();
+        for (let x = 0; x <= canvas.width; x += 6) {
+          const y = midY + Math.sin(x * 0.018 + phase) * (12 * waveVelocity) + Math.cos(x * 0.008 - phase * 1.3) * 6;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Update and draw burst particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= 0.022;
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        requestAnimationFrame(animateCanvas);
+      }
+      requestAnimationFrame(animateCanvas);
+
+      // Drag-to-swap and click-to-load on Motion Reel cards
+      let draggedCard = null;
+
+      function bindReelEvents() {
+        const cards = reelGrid.querySelectorAll('.reel-card');
+        cards.forEach((card) => {
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('.swap-card-btn')) return;
+            const idx = Number(card.getAttribute('data-scene-index'));
+            timelineScrubber.value = idx * 25 + 10;
+            loadScene(idx);
+          });
+
+          const swapBtn = card.querySelector('.swap-card-btn');
+          if (swapBtn) {
+            swapBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const next = card.nextElementSibling || reelGrid.firstElementChild;
+              if (next && next !== card) {
+                reelGrid.insertBefore(next, card);
+              }
+            });
+          }
+
+          card.addEventListener('dragstart', () => {
+            draggedCard = card;
+            card.style.opacity = '0.5';
+          });
+
+          card.addEventListener('dragend', () => {
+            card.style.opacity = '1';
+            draggedCard = null;
+          });
+
+          card.addEventListener('dragover', (e) => {
+            e.preventDefault();
+          });
+
+          card.addEventListener('drop', (e) => {
+            e.preventDefault();
+            if (draggedCard && draggedCard !== card) {
+              const allCards = Array.from(reelGrid.children);
+              const draggedIdx = allCards.indexOf(draggedCard);
+              const targetIdx = allCards.indexOf(card);
+              if (draggedIdx < targetIdx) {
+                reelGrid.insertBefore(draggedCard, card.nextSibling);
+              } else {
+                reelGrid.insertBefore(draggedCard, card);
+              }
+            }
+          });
+        });
+      }
+
+      bindReelEvents();
+    })();
+  </script>
+
+
+</body></html>
