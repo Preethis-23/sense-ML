@@ -70,15 +70,6 @@ def create_app() -> FastAPI:
     app.include_router(predictions.router, prefix=api_prefix)
     app.include_router(exports.router, prefix=api_prefix)
 
-    @app.get("/", tags=["Health"])
-    async def root():
-        return {
-            "status": "online",
-            "service": settings.APP_NAME,
-            "version": settings.APP_VERSION,
-            "subtitle": settings.APP_SUBTITLE
-        }
-
     @app.get("/health/", tags=["Health"])
     @app.get("/health", tags=["Health"])
     async def health():
@@ -86,6 +77,7 @@ def create_app() -> FastAPI:
 
     if os.path.isdir("frontend"):
         app.mount("/workspace", StaticFiles(directory="frontend", html=True), name="workspace")
+        app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend-root")
 
     return app
 
