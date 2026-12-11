@@ -19,14 +19,14 @@ class Settings(BaseSettings):
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = False
 
-    # Database
+    # Database (defaults to local SQLite for zero-config deploys; override via DATABASE_URL env var for PostgreSQL)
     DATABASE_URL: str = Field(
-        default="postgresql+asyncpg://senseml:senseml@localhost:5432/senseml",
-        description="Async PostgreSQL connection string",
+        default="sqlite+aiosqlite:///./senseml.db",
+        description="Async SQLAlchemy connection string",
     )
     DATABASE_URL_SYNC: str = Field(
-        default="postgresql://senseml:senseml@localhost:5432/senseml",
-        description="Sync PostgreSQL connection string (for Alembic)",
+        default="sqlite:///./senseml.db",
+        description="Sync SQLAlchemy connection string (for Alembic)",
     )
 
     # Authentication
