@@ -64,6 +64,7 @@
 
     html, body {
       margin: 0;
+      font-size: 14px;
       background: var(--bg);
       color: var(--ink);
       font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -103,13 +104,53 @@
     .aura-primary-btn:active { transform: scale(0.97); }
 
     .aura-card-3d {
-      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease, border-color 240ms ease;
+      position: relative;
+      z-index: 1;
+      transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 240ms ease, border-color 220ms ease;
+      will-change: transform;
     }
     .aura-card-3d:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 20px 40px -14px rgba(2, 132, 199, 0.22);
-      border-color: var(--primary);
+      z-index: 20;
+      transform: translateY(-12px) scale(1.035);
+      box-shadow: 0 28px 54px -12px rgba(2, 132, 199, 0.32), 0 0 0 2px var(--primary2);
+      border-color: var(--deep);
     }
+
+    .sense-select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-color: #FFFFFF;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230369A1' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      background-size: 15px 15px;
+      padding: 9px 40px 9px 16px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--line);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px -4px rgba(2, 132, 199, 0.12);
+      transition: border-color 200ms ease, box-shadow 200ms ease, transform 180ms ease;
+    }
+    .sense-select:hover {
+      border-color: var(--primary2);
+      box-shadow: 0 6px 18px -4px var(--glow);
+    }
+    .sense-select:focus {
+      outline: none;
+      border-color: var(--deep);
+      box-shadow: 0 0 0 3px var(--glow);
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.94) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-pop { animation: modalPop 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
     @keyframes floaty { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-14px) rotate(1.5deg); } }
     @keyframes blobMorph {
@@ -165,52 +206,50 @@
     <div id="toastContainer" class="fixed top-20 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- Sticky Full-Width Light Blue Header -->
-    <header class="sticky top-0 z-40 w-full border-b border-[var(--line)] bg-white/80 backdrop-blur-xl">
-      <div class="w-full px-5 sm:px-8 lg:px-12 xl:px-16 py-3.5 flex flex-wrap items-center justify-between gap-4">
-        <!-- Brand + ML SVG Logo -->
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-[var(--primary2)] text-white flex items-center justify-center shadow-lg shadow-sky-200/80" aria-hidden="true">
-            <svg viewBox="0 0 32 32" class="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M7 9L16 7M7 9L16 16M7 23L16 16M7 23L16 25M16 7L25 16M16 16L25 16M16 25L25 16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" opacity="0.8"/>
-              <circle cx="7" cy="9" r="2.3" fill="currentColor"/>
-              <circle cx="7" cy="23" r="2.3" fill="currentColor"/>
-              <circle cx="16" cy="7" r="2.3" fill="currentColor"/>
+    <header class="sticky top-0 z-40 w-full border-b border-[var(--line)] bg-white/85 backdrop-blur-xl">
+      <div class="w-full px-5 sm:px-8 lg:px-10 xl:px-14 py-3 grid grid-cols-1 md:grid-cols-3 items-center gap-3">
+        <!-- Left: New Custom SenseML Geometric ML Logo (No Edition Tag) -->
+        <div class="flex items-center gap-3 justify-self-start">
+          <div class="w-10 h-10 rounded-2xl flex items-center justify-center shadow-lg shadow-sky-200/80" style="background: linear-gradient(135deg, #38BDF8 0%, #0284C7 55%, #0369A1 100%);" aria-hidden="true">
+            <svg viewBox="0 0 32 32" class="w-6 h-6 text-white" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <polygon points="16,4 27,10.5 27,21.5 16,28 5,21.5 5,10.5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="rgba(255,255,255,0.1)"/>
+              <path d="M16 4V16M27 10.5L16 16M5 10.5L16 16M16 16V28" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+              <circle cx="16" cy="4" r="2" fill="currentColor"/>
+              <circle cx="27" cy="10.5" r="2" fill="currentColor"/>
+              <circle cx="5" cy="10.5" r="2" fill="currentColor"/>
               <circle cx="16" cy="16" r="2.7" fill="currentColor"/>
-              <circle cx="16" cy="25" r="2.3" fill="currentColor"/>
-              <circle cx="25" cy="16" r="2.8" fill="currentColor"/>
+              <circle cx="16" cy="28" r="2" fill="currentColor"/>
             </svg>
           </div>
-          <div class="flex items-center gap-2.5">
-            <span class="font-head text-xl font-extrabold tracking-tight leading-none">SenseML</span>
-            <span class="hidden sm:inline-flex rounded-full bg-[var(--card)] px-2.5 py-1 font-label text-[11px] font-bold text-[var(--deep)]">LIGHT BLUE EDITION</span>
+          <span class="font-head text-xl font-extrabold tracking-tight leading-none">SenseML</span>
+        </div>
+
+        <!-- Center: Mode Switcher (Learning Mode vs Professional AutoML) -->
+        <div class="justify-self-center">
+          <div id="platformModeTabs" role="tablist" aria-label="Application Mode" class="hidden flex items-center gap-1.5 p-1 rounded-full bg-[var(--card)] border border-[var(--line)]">
+            <button type="button" id="mode-learning-btn" onclick="switchAppMode('learning')" class="aura-pill aura-primary-btn px-5 py-2 font-body text-label-lg">
+              Learning Mode
+            </button>
+            <button type="button" id="mode-pro-btn" onclick="switchAppMode('professional')" class="aura-pill aura-muted px-5 py-2 font-body text-label-lg hover:opacity-80">
+              Professional AutoML
+            </button>
           </div>
         </div>
 
-        <!-- Center Mode Switcher (Visible in Platform) -->
-        <div id="platformModeTabs" role="tablist" aria-label="Application Mode" class="hidden flex items-center gap-1.5 p-1 rounded-full bg-[var(--card)]">
-          <button type="button" id="mode-learning-btn" onclick="switchAppMode('learning')" class="aura-pill aura-primary-btn px-5 py-2 font-body text-label-lg">
-            Learning Mode
-          </button>
-          <button type="button" id="mode-pro-btn" onclick="switchAppMode('professional')" class="aura-pill aura-muted px-5 py-2 font-body text-label-lg hover:opacity-80">
-            Professional AutoML
-          </button>
-        </div>
-
-        <!-- Right Controls: Light Blue Themes + Intro Forms + Back / Dataset Badge -->
-        <div class="flex flex-wrap items-center gap-2.5">
-          <!-- 3 Light Blue Shade Switcher -->
-          <div class="flex items-center rounded-full bg-[var(--card)] p-1" aria-label="Theme switcher">
+        <!-- Right: 3 Color Variants (ICE / POWDER / AQUA MIST) + Intro/Back Controls -->
+        <div class="flex flex-wrap items-center gap-2.5 justify-self-end">
+          <div class="flex items-center rounded-full bg-[var(--card)] p-1 border border-[var(--line)]" aria-label="Theme switcher">
             <button type="button" onclick="setLightBlueTheme('ice')" data-theme-btn="ice" class="theme-btn flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11px] font-bold shadow-sm transition">
               <span class="h-3 w-3 rounded-full" style="background: linear-gradient(135deg,#F0F9FF,#38BDF8);"></span>
-              <span class="hidden md:inline">ICE</span>
+              <span class="hidden lg:inline">ICE</span>
             </button>
             <button type="button" onclick="setLightBlueTheme('powder')" data-theme-btn="powder" class="theme-btn flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold opacity-75 transition">
               <span class="h-3 w-3 rounded-full" style="background: linear-gradient(135deg,#EFF6FF,#60A5FA);"></span>
-              <span class="hidden md:inline">POWDER</span>
+              <span class="hidden lg:inline">POWDER</span>
             </button>
             <button type="button" onclick="setLightBlueTheme('aqua')" data-theme-btn="aqua" class="theme-btn flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold opacity-75 transition">
               <span class="h-3 w-3 rounded-full" style="background: linear-gradient(135deg,#ECFEFF,#22D3EE);"></span>
-              <span class="hidden md:inline">AQUA MIST</span>
+              <span class="hidden lg:inline">AQUA MIST</span>
             </button>
           </div>
 
@@ -221,15 +260,8 @@
             <button type="button" onclick="setIntroForm('C')" data-form-btn="C" class="form-btn rounded-full px-3 py-1.5 text-xs font-bold opacity-75">Form C</button>
           </div>
 
-          <!-- Active Dataset Full Filename + Enter/Back Button -->
-          <span id="activeDatasetPill" class="hidden px-4 py-1.5 rounded-full bg-[var(--card)] font-label text-label-sm whitespace-nowrap">
-            NO DATASET
-          </span>
           <button type="button" id="btnBackToIntro" onclick="toggleIntroView('intro')" class="hidden rounded-full border border-[var(--line)] bg-white px-4 py-1.5 text-xs font-bold hover:bg-[var(--card)] transition">
             ← Back to Intro
-          </button>
-          <button type="button" id="btnHeaderEnter" onclick="toggleIntroView('platform')" class="aura-pill aura-primary-btn px-5 py-2 text-xs font-bold">
-            Enter Platform →
           </button>
         </div>
       </div>
@@ -361,39 +393,45 @@
     <!-- =================================================================== -->
     <!-- FULL-SCREEN PLATFORM WORKSPACE (Full Width, Generous Sizing)        -->
     <!-- =================================================================== -->
-    <main id="platform-view" class="hidden w-full px-5 sm:px-8 lg:px-12 xl:px-16 pb-20 pt-8 flex flex-col gap-10">
+    <main id="platform-view" class="hidden w-full px-5 sm:px-8 lg:px-10 xl:px-14 pb-16 pt-5 flex flex-col gap-7">
 
       <!-- Platform Title Bar -->
-      <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span class="font-label text-label-sm text-[var(--deep)] uppercase">FULL-SCREEN WORKSPACE // REAL SCIKIT-LEARN &amp; AUTOML</span>
-          <h1 class="font-head text-[clamp(2rem,3.4vw,3rem)] font-extrabold leading-tight tracking-tight mt-1">Platform Studio</h1>
+          <h1 class="font-head text-[clamp(1.75rem,2.6vw,2.35rem)] font-extrabold leading-tight tracking-tight">SenseML Studio</h1>
+          <p class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">Configure your dataset, explore 20 algorithms visually, or benchmark with AutoML.</p>
         </div>
         <div class="flex flex-wrap items-center gap-3">
-          <span id="datasetShapeBadge" class="aura-pill bg-white border border-[var(--line)] px-4 py-2 font-label text-label-sm tabular-nums">—</span>
+          <span id="datasetShapeBadge" class="aura-pill bg-white border border-[var(--line)] px-3.5 py-1.5 font-label text-label-sm tabular-nums">—</span>
         </div>
       </div>
 
-      <!-- STEP 01: DATASET STUDIO (Full Width 12-Col Grid, Real Upload + Samples + Health + Features + Saved) -->
-      <section id="dataset-stage" class="aura-card p-6 sm:p-8 flex flex-col gap-7">
+      <!-- Dataset, Target & Input Features -->
+      <section id="dataset-stage" class="aura-card p-5 sm:p-6 flex flex-col gap-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span class="font-label text-label-sm text-[var(--deep)]">STEP 01 // UPLOAD &amp; CONFIGURE DATA</span>
-            <h2 class="font-head text-2xl font-extrabold mt-0.5">Dataset, Target &amp; Input Features</h2>
+            <h2 class="font-head text-2xl font-extrabold">Dataset, Target &amp; Input Features</h2>
+            <p class="text-sm text-[var(--muted)] mt-0.5">Upload your file or pick a built-in sample to scan quality and start experimenting.</p>
           </div>
-          <button type="button" onclick="loadDatasets()" class="aura-pill bg-[var(--card)] px-4 py-2 font-label text-label-sm text-[var(--deep)] hover:opacity-85">↻ REFRESH DATASETS</button>
+          <button type="button" onclick="loadDatasets()" class="aura-pill bg-[var(--card)] px-4 py-2 font-head text-xs font-bold text-[var(--deep)] hover:opacity-85 transition">↻ Refresh Datasets</button>
         </div>
 
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-7 items-stretch">
-          <!-- Left 5 cols: Real CSV/Excel Uploader + 3 Sample Dataset Cards -->
-          <div class="xl:col-span-5 flex flex-col gap-5">
-            <div id="dropZone" class="aura-card-alt py-7 px-6 border-2 border-dashed border-[var(--line)] hover:border-[var(--deep)] cursor-pointer flex flex-col items-center text-center gap-2 transition-colors">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+          <!-- Left 4 cols: Real CSV/Excel Uploader + 3 Sample Dataset Cards -->
+          <div class="xl:col-span-4 flex flex-col justify-between gap-5">
+            <div id="dropZone" class="aura-card-alt py-7 px-5 border-2 border-dashed border-[var(--line)] hover:border-[var(--deep)] cursor-pointer flex flex-col items-center text-center gap-2 transition-all hover:bg-[var(--card)]/40">
               <input id="fileInput" type="file" accept=".csv,.xlsx,.xls" class="hidden">
               <div class="w-11 h-11 rounded-2xl bg-[var(--card)] text-[var(--deep)] flex items-center justify-center">
                 <span class="material-symbols-outlined text-2xl">upload_file</span>
               </div>
-              <p class="font-head text-base font-bold">Drop CSV or Excel (.csv, .xlsx) here or browse</p>
-              <p class="text-xs text-[var(--muted)]">Instant quality profiling, missing-value diagnosis &amp; task detection</p>
+              <p class="font-head text-base font-bold">Drop CSV or Excel (.csv, .xlsx) here</p>
+              <p class="text-xs text-[var(--muted)]">Instant quality scan, missing-value &amp; task detection</p>
+            </div>
+
+            <!-- Active Dataset Filename (Placed directly below Drop File box) -->
+            <div class="flex items-center justify-between gap-2 rounded-2xl bg-[var(--card)]/60 border border-[var(--line)] px-3.5 py-2">
+              <span class="font-head text-[11px] font-bold text-[var(--muted)] uppercase shrink-0">Active File</span>
+              <span id="activeDatasetPill" class="font-label text-xs font-bold text-[var(--deep)] truncate">NO DATASET</span>
             </div>
 
             <div id="uploadProgressWrap" class="hidden">
@@ -403,74 +441,82 @@
             </div>
 
             <div>
-              <span class="font-label text-label-sm aura-muted block mb-2.5">OR LOAD A BUILT-IN SAMPLE DATASET</span>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <button type="button" onclick="loadSample('telco_churn')" class="rounded-2xl border border-[var(--line)] bg-[var(--bg)] hover:border-[var(--deep)] hover:bg-[var(--card)] p-3.5 text-left transition">
+              <span class="font-head text-xs font-bold text-[var(--muted)] uppercase tracking-wide block mb-2.5">Built-in Sample Datasets</span>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <button type="button" onclick="loadSample('telco_churn')" class="rounded-2xl border border-[var(--line)] bg-[var(--bg)] hover:border-[var(--deep)] hover:bg-[var(--card)] hover:-translate-y-1 p-3 text-left transition-all">
                   <p class="font-head text-sm font-extrabold">telco_churn</p>
-                  <p class="text-xs text-[var(--muted)] mt-1">Customer churn · Classification</p>
+                  <p class="text-[11px] text-[var(--muted)] mt-1">Classification</p>
                 </button>
-                <button type="button" onclick="loadSample('credit_risk')" class="rounded-2xl border border-[var(--line)] bg-[var(--bg)] hover:border-[var(--deep)] hover:bg-[var(--card)] p-3.5 text-left transition">
+                <button type="button" onclick="loadSample('credit_risk')" class="rounded-2xl border border-[var(--line)] bg-[var(--bg)] hover:border-[var(--deep)] hover:bg-[var(--card)] hover:-translate-y-1 p-3 text-left transition-all">
                   <p class="font-head text-sm font-extrabold">credit_risk</p>
-                  <p class="text-xs text-[var(--muted)] mt-1">Loan risk · Classification</p>
+                  <p class="text-[11px] text-[var(--muted)] mt-1">Classification</p>
                 </button>
-                <button type="button" onclick="loadSample('housing_idx')" class="rounded-2xl border border-[var(--line)] bg-[var(--bg)] hover:border-[var(--deep)] hover:bg-[var(--card)] p-3.5 text-left transition">
+                <button type="button" onclick="loadSample('housing_idx')" class="rounded-2xl border border-[var(--line)] bg-[var(--bg)] hover:border-[var(--deep)] hover:bg-[var(--card)] hover:-translate-y-1 p-3 text-left transition-all">
                   <p class="font-head text-sm font-extrabold">housing_idx</p>
-                  <p class="text-xs text-[var(--muted)] mt-1">Home prices · Regression</p>
+                  <p class="text-[11px] text-[var(--muted)] mt-1">Regression</p>
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- Middle 4 cols: Quality Score Ring + Target Column + Problem Type + Input Features -->
+          <!-- Middle 4 cols: Structured Health Score + Target Column + Problem Type + Input Features -->
           <div class="xl:col-span-4 rounded-3xl bg-[var(--card)]/70 border border-[var(--line)] p-6 flex flex-col justify-between gap-5">
-            <div class="flex items-center gap-5">
-              <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
-                <svg viewBox="0 0 120 120" class="w-24 h-24 -rotate-90">
-                  <circle cx="60" cy="60" r="50" fill="none" stroke="#FFFFFF" stroke-width="11"></circle>
-                  <circle id="qualityRing" cx="60" cy="60" r="50" fill="none" stroke="var(--deep)" stroke-width="11" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" class="transition-all duration-700"></circle>
-                </svg>
-                <span id="qualityScoreBig" class="absolute font-head text-2xl font-extrabold">—</span>
-              </div>
-              <div>
-                <span class="font-label text-label-sm aura-muted">DATA HEALTH SCORE</span>
-                <p id="qualityGradeLabel" class="font-head text-lg font-extrabold mt-0.5">Load a dataset</p>
-                <p class="text-xs text-[var(--muted)] mt-0.5">Completeness · consistency · balance</p>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <span class="font-label text-label-sm aura-muted">TARGET COLUMN</span>
-                <div class="flex gap-2 mt-1.5">
-                  <select id="targetSelect" class="flex-1 min-w-0 rounded-full bg-white border border-[var(--line)] px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-[var(--primary)]"></select>
-                  <button type="button" onclick="saveTargetColumn()" class="aura-pill aura-primary-btn px-4 py-2 text-xs font-bold shrink-0">Apply</button>
+            <!-- Header: Ring + Score + View Detail -->
+            <div class="flex items-center justify-between gap-3 pb-4 border-b border-[var(--line)]">
+              <div class="flex items-center gap-4">
+                <div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
+                  <svg viewBox="0 0 120 120" class="w-20 h-20 -rotate-90">
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="#FFFFFF" stroke-width="11"></circle>
+                    <circle id="qualityRing" cx="60" cy="60" r="50" fill="none" stroke="var(--deep)" stroke-width="11" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" class="transition-all duration-700"></circle>
+                  </svg>
+                  <span id="qualityScoreBig" class="absolute font-head text-xl font-extrabold">—</span>
+                </div>
+                <div>
+                  <span class="font-head text-[11px] font-bold text-[var(--muted)] uppercase">Data Health Score</span>
+                  <p id="qualityGradeLabel" class="font-head text-lg font-extrabold leading-tight mt-0.5">Load a dataset</p>
+                  <p class="text-[11px] text-[var(--muted)] mt-0.5">Completeness · consistency</p>
                 </div>
               </div>
-              <div>
-                <span class="font-label text-label-sm aura-muted">PROBLEM TYPE</span>
-                <div class="flex flex-wrap gap-1.5 mt-1.5">
-                  <button type="button" data-ptype="classification" class="ptype-btn aura-pill aura-primary-btn px-3 py-1.5 text-xs font-bold">Classification</button>
-                  <button type="button" data-ptype="regression" class="ptype-btn aura-pill bg-white border border-[var(--line)] px-3 py-1.5 text-xs font-bold">Regression</button>
-                  <button type="button" data-ptype="clustering" class="ptype-btn aura-pill bg-white border border-[var(--line)] px-3 py-1.5 text-xs font-bold">Clustering</button>
-                </div>
-              </div>
+              <button type="button" onclick="openHealthDetailModal()" class="shrink-0 aura-pill bg-white border border-[var(--line)] hover:border-[var(--deep)] px-3.5 py-2 text-xs font-bold text-[var(--deep)] shadow-sm transition hover:-translate-y-0.5">
+                View Detail →
+              </button>
             </div>
 
+            <!-- Row 1: Target Column (Full width so name & Apply fit cleanly) -->
             <div>
-              <span class="font-label text-label-sm aura-muted block mb-2">INPUT FEATURES (CLICK TO TOGGLE)</span>
-              <div id="featureCheckboxes" class="flex flex-wrap gap-2 max-h-32 overflow-y-auto text-sm aura-muted content-start">
+              <span class="font-head text-[11px] font-bold text-[var(--muted)] uppercase block mb-1.5">Target Column</span>
+              <div class="flex items-center gap-2">
+                <select id="targetSelect" class="sense-select flex-1 min-w-0"></select>
+                <button type="button" onclick="saveTargetColumn()" class="aura-pill aura-primary-btn px-5 py-2.5 text-xs font-bold shrink-0">Apply</button>
+              </div>
+            </div>
+
+            <!-- Row 2: Problem Type (Clean 3-pill horizontal bar) -->
+            <div>
+              <span class="font-head text-[11px] font-bold text-[var(--muted)] uppercase block mb-1.5">Problem Type</span>
+              <div class="grid grid-cols-3 gap-1.5 p-1 rounded-full bg-white border border-[var(--line)]">
+                <button type="button" data-ptype="classification" class="ptype-btn aura-pill aura-primary-btn py-1.5 text-xs font-bold text-center">Classification</button>
+                <button type="button" data-ptype="regression" class="ptype-btn aura-pill py-1.5 text-xs font-bold text-center text-[var(--muted)] hover:text-[var(--ink)]">Regression</button>
+                <button type="button" data-ptype="clustering" class="ptype-btn aura-pill py-1.5 text-xs font-bold text-center text-[var(--muted)] hover:text-[var(--ink)]">Clustering</button>
+              </div>
+            </div>
+
+            <!-- Row 3: Input Features -->
+            <div>
+              <span class="font-head text-[11px] font-bold text-[var(--muted)] uppercase block mb-2">Input Features (Click to Toggle)</span>
+              <div id="featureCheckboxes" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto text-sm aura-muted content-start">
                 Load a dataset to pick input features.
               </div>
             </div>
           </div>
 
-          <!-- Right 3 cols: Saved Datasets List -->
-          <div class="xl:col-span-3 aura-card-alt p-5 flex flex-col gap-3">
-            <div class="flex items-center justify-between">
+          <!-- Right 4 cols: Saved Datasets List (Clean inset highlight, no corner clipping) -->
+          <div class="xl:col-span-4 aura-card-alt p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between px-1">
               <span class="font-head text-base font-extrabold">Saved Datasets</span>
-              <span class="font-label text-label-sm aura-muted">WORKSPACE</span>
+              <span class="font-head text-xs font-semibold aura-muted">Your Library</span>
             </div>
-            <div id="datasetList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1 text-sm aura-muted">Loading...</div>
+            <div id="datasetList" class="space-y-2 max-h-80 overflow-y-auto p-1 text-sm aura-muted">Loading...</div>
           </div>
         </div>
       </section>
@@ -478,20 +524,37 @@
       <!-- =================================================================== -->
       <!-- LEARNING MODE WORKSPACE                                             -->
       <!-- =================================================================== -->
-      <div id="learning-mode-container" class="flex flex-col gap-10">
+      <div id="learning-mode-container" class="flex flex-col gap-8">
 
-        <!-- VIEW A: REDESIGNED FULL-SCREEN 20 ALGORITHMS GALLERY -->
-        <section id="learning-gallery-view" class="flex flex-col gap-6">
+        <!-- STAGE 1: 3 RANKED PROBLEM TYPE CARDS (Progressive Disclosure) -->
+        <section id="learning-categories-view" class="flex flex-col gap-5">
           <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <span class="font-label text-label-sm text-[var(--deep)] uppercase">STEP 02 // INTERACTIVE ALGORITHM GALLERY</span>
-              <h2 class="font-head text-headline-lg font-extrabold mt-1">All 20 Algorithms · Ranked for Your Dataset</h2>
-              <p class="text-body-md text-[var(--muted)] mt-1">Click any algorithm card to open its full-screen 2D/3D visual lab, live math derivation, and side-by-side comparison.</p>
+              <h2 class="font-head text-headline-lg font-extrabold">Recommended Problem Types for Your Dataset</h2>
+              <p class="text-body-md text-[var(--muted)] mt-1">We analyzed your dataset and ranked the 3 ML problem types below. Click a card to explore its algorithms visually.</p>
+            </div>
+            <button type="button" onclick="openCategoryAlgorithms('all')" class="aura-pill bg-white border border-[var(--line)] hover:border-[var(--deep)] px-4 py-2 text-xs font-bold text-[var(--deep)] shadow-sm transition hover:-translate-y-0.5">
+              Browse All 20 Algorithms →
+            </button>
+          </div>
+          <div id="category-3-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-6"></div>
+        </section>
+
+        <!-- STAGE 2: ALGORITHMS INSIDE SELECTED CATEGORY (OR ALL 20) -->
+        <section id="learning-gallery-view" class="hidden flex flex-col gap-6 anim-rise">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <button type="button" onclick="backToProblemTypes()" class="inline-flex items-center gap-1.5 font-head text-xs font-bold text-[var(--deep)] hover:underline mb-2">
+                <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+                <span>Back to Problem Types</span>
+              </button>
+              <h2 id="gallery-view-title" class="font-head text-headline-lg font-extrabold">All 20 Algorithms · Ranked for Your Dataset</h2>
+              <p class="text-body-md text-[var(--muted)] mt-1">Click any algorithm card to open its interactive 2D/3D visual lab, live math derivation, and side-by-side comparison.</p>
             </div>
 
             <div class="flex flex-wrap items-center gap-3">
-              <input id="algo-search-input" type="text" oninput="render20Algorithms()" placeholder="Search algorithms..." class="rounded-full border border-[var(--line)] bg-white px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--primary)]">
-              <select id="algo-sort-select" onchange="setAlgoSort(this.value)" class="rounded-full border border-[var(--line)] bg-white px-4 py-2 font-label text-label-sm">
+              <input id="algo-search-input" type="text" oninput="render20Algorithms()" placeholder="Search algorithms..." class="rounded-full border-[1.5px] border-[var(--line)] bg-white px-4 py-2 text-sm font-medium outline-none focus:border-[var(--deep)] focus:ring-2 focus:ring-[var(--glow)] transition">
+              <select id="algo-sort-select" onchange="setAlgoSort(this.value)" class="sense-select">
                 <option value="rank">Sort: Rank (Default)</option>
                 <option value="score">Sort: Suitability %</option>
                 <option value="speed">Sort: Fastest Speed</option>
@@ -519,7 +582,7 @@
             <div class="flex flex-col gap-1.5">
               <button type="button" onclick="exitAlgorithmPage()" class="self-start inline-flex items-center gap-1.5 font-label text-label-sm text-[var(--deep)] hover:underline mb-1">
                 <span class="material-symbols-outlined text-[16px]">arrow_back</span>
-                <span>BACK TO ALL 20 ALGORITHMS</span>
+                <span>BACK TO ALGORITHMS</span>
               </button>
               <span id="learn-algo-category-badge" class="font-label text-label-sm aura-muted uppercase">CLASSIFICATION</span>
               <h2 id="learn-algo-title" class="font-head text-headline-lg font-extrabold">Logistic Regression</h2>
@@ -606,8 +669,7 @@
           <div class="aura-card p-7 flex flex-col gap-6">
             <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--line)]">
               <div>
-                <span class="font-label text-label-sm aura-muted block">LIVE MATH WALKTHROUGH</span>
-                <h3 id="learn-math-row-label" class="font-head text-title-lg font-extrabold mt-0.5">How the Model Calculates Row #1</h3>
+                <h3 id="learn-math-row-label" class="font-head text-title-lg font-extrabold">How the Model Calculates Row #1</h3>
               </div>
               <button type="button" onclick="pickRandomMathSample()" class="aura-pill aura-primary-btn px-4 py-2 font-label text-label-sm">🎲 Try Random Row</button>
             </div>
@@ -638,11 +700,10 @@
           <div class="aura-card p-7 flex flex-col gap-5">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <span class="font-label text-label-sm aura-muted">SIDE-BY-SIDE COMPARISON</span>
                 <h3 class="font-head text-title-lg font-extrabold">Compare Against Another Algorithm</h3>
               </div>
               <div class="flex items-center gap-2">
-                <select id="compare-algo-select" class="rounded-full bg-[var(--bg)] border border-[var(--line)] px-4 py-2 text-sm font-medium"></select>
+                <select id="compare-algo-select" class="sense-select"></select>
                 <button type="button" onclick="runSideBySideComparison()" class="aura-pill aura-primary-btn px-5 py-2 text-xs font-bold">Compare</button>
               </div>
             </div>
@@ -688,7 +749,7 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-              <select id="tutor-provider" onchange="onTutorProviderChange()" class="rounded-full bg-[var(--bg)] border border-[var(--line)] px-3.5 py-2 font-label text-label-sm">
+              <select id="tutor-provider" onchange="onTutorProviderChange()" class="sense-select">
                 <option value="auto">Auto-Detect Key</option>
                 <option value="gemini">Google Gemini</option>
                 <option value="openai">OpenAI</option>
@@ -729,8 +790,8 @@
         <section class="flex flex-col gap-6">
           <div class="aura-card p-7 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <span class="font-label text-label-sm text-[var(--deep)]">PROFESSIONAL AUTOML // 5-FOLD CROSS-VALIDATION</span>
-              <h2 class="font-head text-headline-lg font-extrabold mt-1">Benchmark All Applicable Models</h2>
+              <h2 class="font-head text-headline-lg font-extrabold">Benchmark All Applicable Models</h2>
+              <p class="text-sm text-[var(--muted)] mt-0.5">5-fold cross-validation across Scikit-learn, XGBoost, and LightGBM.</p>
             </div>
             <button id="trainBtn" type="button" onclick="startTraining()" class="aura-pill aura-primary-btn px-7 py-3.5 text-sm font-bold inline-flex items-center gap-2">
               <span class="material-symbols-outlined text-[20px]">play_circle</span>
@@ -748,8 +809,8 @@
 
           <div class="aura-card p-7 flex flex-col gap-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
-              <span class="font-label text-label-sm aura-muted">BENCHMARK LEADERBOARD</span>
-              <select id="leaderboard-sort-select" onchange="sortLeaderboard(this.value)" class="rounded-full bg-[var(--bg)] border border-[var(--line)] px-4 py-1.5 font-label text-label-sm">
+              <span class="font-head text-title-lg font-extrabold">Benchmark Leaderboard</span>
+              <select id="leaderboard-sort-select" onchange="sortLeaderboard(this.value)" class="sense-select">
                 <option value="rank">Order: By Rank (Default)</option>
                 <option value="speed">Order: By Speed (Fastest)</option>
                 <option value="name">Order: Alphabetical</option>
@@ -831,6 +892,49 @@
         <span>20 ALGORITHMS • REAL SCIKIT-LEARN • LIVE 2D/3D LAB</span>
       </div>
     </footer>
+
+    <!-- DATA HEALTH DETAIL MODAL -->
+    <div id="healthDetailModal" class="hidden fixed inset-0 z-[90] flex items-center justify-center bg-slate-900/45 backdrop-blur-sm p-4 sm:p-6">
+      <div class="modal-pop w-full max-w-4xl max-h-[88vh] overflow-y-auto aura-card p-6 sm:p-8 flex flex-col gap-6 shadow-2xl">
+        <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[var(--line)]">
+          <div>
+            <h3 class="font-head text-2xl font-extrabold">Dataset Scan &amp; Health Report</h3>
+            <p id="healthModalSubtitle" class="text-sm text-[var(--muted)] mt-1">Detailed scan of feature strength, missing data, duplicates, and usability.</p>
+          </div>
+          <button type="button" onclick="closeHealthDetailModal()" class="aura-pill bg-[var(--card)] px-4 py-2 text-xs font-bold text-[var(--deep)] hover:opacity-85">✕ Close</button>
+        </div>
+
+        <!-- Summary KPI Row -->
+        <div id="healthModalKpis" class="grid grid-cols-2 sm:grid-cols-4 gap-3.5"></div>
+
+        <!-- Feature Usability Breakdown -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="aura-card-alt p-5 flex flex-col gap-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <h4 class="font-head text-base font-extrabold">Strong &amp; Ready Features</h4>
+            </div>
+            <p class="text-xs text-[var(--muted)]">Clean columns with good predictive signal — keep these checked for training.</p>
+            <div id="healthStrongFeatures" class="flex flex-col gap-2"></div>
+          </div>
+
+          <div class="aura-card-alt p-5 flex flex-col gap-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+              <h4 class="font-head text-base font-extrabold">Weak / Watch Out Columns</h4>
+            </div>
+            <p class="text-xs text-[var(--muted)]">ID columns, constant values, or noisy columns — consider unchecking these.</p>
+            <div id="healthWatchFeatures" class="flex flex-col gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Missing, Duplicates & Issues Found -->
+        <div class="aura-card-alt p-5 flex flex-col gap-3">
+          <h4 class="font-head text-base font-extrabold">What Was Found (Missing Values, Duplicates &amp; Diagnostics)</h4>
+          <div id="healthIssuesList" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </div>
   </div>
   <script src="app.js"></script>
 </body>

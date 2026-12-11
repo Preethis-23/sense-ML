@@ -23,6 +23,9 @@ let activeProblemType = "classification";
 let selectedFeatures = [];
 let learnParams = {};
 let lastLearnResult = null;
+let lastProfileData = null;
+let lastQualityData = null;
+let lastDatasetMeta = null;
 let viewDim = "2d"; // '2d' | '3d'
 let canvasTool = "test"; // 'test' | 'drag'
 let queryPoint = null;
@@ -332,6 +335,132 @@ function switchAppMode(mode) {
   }
 }
 
+// --- Data Health Detail Modal ---
+function openHealthDetailModal() {
+  if (!lastDatasetMeta || !lastQualityData || !lastProfileData) {
+    return showToast("Load or upload a dataset first.");
+  }
+  const modal = document.getElementById("healthDetailModal");
+  modal?.classList.remove("hidden");
+
+  const dims = lastProfileData.dimensions || {};
+  const cols = lastProfileData.column_summaries || {};
+  const corr = lastProfileData.correlation_matrix || {};
+  const target = lastDatasetMeta.target_column;
+  const score = Math.round(lastQualityData.quality_score || 0);
+
+  const sub = document.getElementById("healthModalSubtitle");
+  if (sub) sub.textContent = `${lastDatasetMeta.filename} · ${dims.rows ?? lastDatasetMeta.row_count ?? 0} rows × ${dims.columns ?? lastDatasetMeta.column_count ?? 0} columns`;
+
+  const dupRows = dims.duplicate_rows ?? 0;
+  const missingCells = dims.missing_cells ?? 0;
+  const missingPct = dims.missing_pct != null ? `${Number(dims.missing_pct).toFixed(1)}%` : "0%";
+
+  const kpis = document.getElementById("healthModalKpis");
+  if (kpis) {
+    kpis.innerHTML = `
+      <div class="rounded-2xl bg-[var(--card)] p-4">
+        <span class="font-head text-xs font-bold text-[var(--muted)] uppercase">Health Score</span>
+        <p class="font-head text-2xl font-extrabold text-[var(--deep)] mt-1">${score} / 100</p>
+      </div>
+      <div class="rounded-2xl bg-[var(--bg)] border border-[var(--line)] p-4">
+        <span class="font-head text-xs font-bold text-[var(--muted)] uppercase">Missing Values</span>
+        <p class="font-head text-2xl font-extrabold mt-1">${missingCells} <span class="text-sm font-medium text-[var(--muted)]">(${missingPct})</span></p>
+      </div>
+      <div class="rounded-2xl bg-[var(--bg)] border border-[var(--line)] p-4">
+        <span class="font-head text-xs font-bold text-[var(--muted)] uppercase">Duplicate Rows</span>
+        <p class="font-head text-2xl font-extrabold mt-1">${dupRows}</p>
+      </div>
+      <div class="rounded-2xl bg-[var(--bg)] border border-[var(--line)] p-4">
+        <span class="font-head text-xs font-bold text-[var(--muted)] uppercase">Target Column</span>
+        <p class="font-head text-xl font-extrabold text-[var(--deep)] truncate mt-1">${target || "Clustering"}</p>
+      </div>
+    `;
+  }
+
+  // Classify columns into Strong & Ready vs Weak / Watch Out
+  const strong = [];
+  const watch = [];
+  const targetCorr = target && corr[target] ? corr[target] : {};
+
+  Object.entries(cols).forEach(([colName, info]) => {
+    if (colName === target) return;
+    const missPct = Number(info.missing_pct || 0);
+    const uniq = Number(info.unique_count || 0);
+    const nRows = Number(dims.rows || lastDatasetMeta.row_count || 1);
+    const colType = info.inferred_type || info.dtype || "feature";
+    const isId = Boolean(info.is_id_like) || colName.toLowerCase().endsWith("_id") || colName.toLowerCase() === "id" || (uniq >= nRows * 0.95 && nRows > 20 && String(colType).includes("int"));
+    const isConst = Boolean(info.is_constant) || uniq <= 1;
+    const cVal = targetCorr[colName] != null ? Math.abs(Number(targetCorr[colName])) : null;
+
+    if (isId) {
+      watch.push({ name: colName, badge: "ID-like", note: `Almost every row is unique (${uniq} unique). Uncheck so the model doesn't memorize IDs.` });
+    } else if (isConst) {
+      watch.push({ name: colName, badge: "Constant", note: "Only 1 unique value — carries zero predictive signal." });
+    } else if (missPct > 25) {
+      watch.push({ name: colName, badge: `${missPct.toFixed(0)}% Missing`, note: `High missing values (${info.missing_count} cells). Imputation may distort results.` });
+    } else {
+      const strength = cVal != null ? (cVal >= 0.4 ? "Strong signal" : cVal >= 0.15 ? "Moderate signal" : "Usable") : "Clean & ready";
+      const corrText = cVal != null ? ` · |corr| = ${cVal.toFixed(2)}` : "";
+      strong.push({ name: colName, badge: `${strength}${corrText}`, note: `${colType} · ${uniq} unique · ${missPct.toFixed(1)}% missing` });
+    }
+  });
+
+  const strongEl = document.getElementById("healthStrongFeatures");
+  if (strongEl) {
+    strongEl.innerHTML = strong.length
+      ? strong.map((f) => `
+          <div class="rounded-xl bg-white border border-[var(--line)] p-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="font-head text-sm font-bold truncate">${f.name}</p>
+              <p class="text-xs text-[var(--muted)]">${f.note}</p>
+            </div>
+            <span class="shrink-0 rounded-full bg-emerald-500/15 text-emerald-700 px-2.5 py-1 font-label text-[11px] font-bold">${f.badge}</span>
+          </div>
+        `).join("")
+      : `<p class="text-xs text-[var(--muted)]">No extra clean input features detected.</p>`;
+  }
+
+  const watchEl = document.getElementById("healthWatchFeatures");
+  if (watchEl) {
+    watchEl.innerHTML = watch.length
+      ? watch.map((f) => `
+          <div class="rounded-xl bg-white border border-[var(--line)] p-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="font-head text-sm font-bold truncate">${f.name}</p>
+              <p class="text-xs text-[var(--muted)]">${f.note}</p>
+            </div>
+            <span class="shrink-0 rounded-full bg-amber-500/15 text-amber-800 px-2.5 py-1 font-label text-[11px] font-bold">${f.badge}</span>
+          </div>
+        `).join("")
+      : `<p class="text-xs text-emerald-700 font-medium">All input features look clean — no ID-like or constant columns detected.</p>`;
+  }
+
+  const issues = lastQualityData.issues || [];
+  const issuesEl = document.getElementById("healthIssuesList");
+  if (issuesEl) {
+    issuesEl.innerHTML = issues.length
+      ? issues.map((iss) => {
+          const sev = (iss.severity || "info").toLowerCase();
+          const pillCls = sev === "critical" || sev === "high" ? "bg-rose-500/15 text-rose-700" : sev === "warning" || sev === "medium" ? "bg-amber-500/15 text-amber-800" : "bg-[var(--card)] text-[var(--deep)]";
+          return `
+            <div class="rounded-xl bg-white border border-[var(--line)] p-3.5 flex items-start justify-between gap-3">
+              <div>
+                <p class="font-head text-sm font-bold">${iss.title || iss.category || "Diagnostic Note"}${iss.column ? ` (${iss.column})` : ""}</p>
+                <p class="text-xs text-[var(--muted)] mt-0.5">${iss.description || iss.message || iss.recommendation || ""}</p>
+              </div>
+              <span class="shrink-0 rounded-full px-2.5 py-1 font-label text-[10px] font-bold uppercase ${pillCls}">${sev}</span>
+            </div>
+          `;
+        }).join("")
+      : `<div class="rounded-xl bg-white border border-[var(--line)] p-3.5 text-sm text-emerald-700 font-medium">No critical missing-value, duplicate, or data-balance issues found. Your dataset is ready for training!</div>`;
+  }
+}
+
+function closeHealthDetailModal() {
+  document.getElementById("healthDetailModal")?.classList.add("hidden");
+}
+
 // --- Light Blue Edition Theme, Intro Form & View Switcher ---
 function setLightBlueTheme(shade) {
   const root = document.getElementById("app-root");
@@ -366,8 +495,6 @@ function toggleIntroView(target) {
     document.getElementById("platformModeTabs")?.classList.toggle("hidden", !isPlat);
     document.getElementById("introFormTabs")?.classList.toggle("hidden", isPlat);
     document.getElementById("btnBackToIntro")?.classList.toggle("hidden", !isPlat);
-    document.getElementById("btnHeaderEnter")?.classList.toggle("hidden", isPlat);
-    document.getElementById("activeDatasetPill")?.classList.toggle("hidden", !isPlat);
     window.scrollTo({ top: 0, behavior: "instant" });
     if (isPlat) {
       setTimeout(() => {
@@ -487,15 +614,22 @@ async function loadDatasets() {
       await loadSample("telco_churn");
       return;
     }
-    wrap.innerHTML = list.map((d) => `
-      <div onclick="selectDataset('${d.id}')" class="px-3.5 py-2.5 aura-card-alt cursor-pointer flex items-center justify-between gap-3 ${d.id === currentDatasetId ? "ring-2 ring-light-primary" : "hover:opacity-85"}">
-        <span class="font-body text-body-md font-medium truncate">${d.filename}</span>
-        <span class="font-label text-label-sm shrink-0">
-          <span class="aura-muted mr-2">${d.row_count ?? "?"}×${d.column_count ?? "?"}</span>
-          <span class="text-light-primary font-semibold">${d.quality_score != null ? Math.round(d.quality_score) : "—"}/100</span>
+    wrap.innerHTML = list.map((d) => {
+      const isSel = d.id === currentDatasetId;
+      return `
+      <div onclick="selectDataset('${d.id}')" class="px-3.5 py-2.5 rounded-2xl cursor-pointer flex items-center justify-between gap-3 transition-all ${
+        isSel
+          ? "bg-white border-2 border-[var(--deep)] shadow-sm"
+          : "bg-white/75 border border-[var(--line)] hover:border-[var(--primary2)] hover:bg-white"
+      }">
+        <span class="font-body text-sm font-semibold truncate text-[var(--ink)]">${d.filename}</span>
+        <span class="font-label text-xs shrink-0 flex items-center gap-2">
+          <span class="aura-muted">${d.row_count ?? "?"}×${d.column_count ?? "?"}</span>
+          <span class="rounded-full bg-[var(--card)] px-2 py-0.5 text-[var(--deep)] font-bold">${d.quality_score != null ? Math.round(d.quality_score) : "—"}/100</span>
         </span>
       </div>
-    `).join("");
+    `;
+    }).join("");
 
     if (!currentDatasetId && list.length > 0) selectDataset(list[0].id);
   } catch (err) {
@@ -508,18 +642,23 @@ async function selectDataset(datasetId) {
   currentDatasetId = datasetId;
   loadDatasets();
   try {
-    const [dsRes, prevRes, qualRes, taskRes, algoRes] = await Promise.all([
+    const [dsRes, prevRes, qualRes, taskRes, algoRes, profRes] = await Promise.all([
       fetch(`${API_BASE}/datasets/${datasetId}`),
       fetch(`${API_BASE}/datasets/${datasetId}/preview?rows=40`),
       fetch(`${API_BASE}/datasets/${datasetId}/quality`),
       fetch(`${API_BASE}/datasets/${datasetId}/tasks`),
       fetch(`${API_BASE}/datasets/${datasetId}/algorithms`),
+      fetch(`${API_BASE}/datasets/${datasetId}/profile`),
     ]);
     const ds = await dsRes.json();
     const prev = await prevRes.json();
     const qual = await qualRes.json();
     const tasks = await taskRes.json();
     const algoData = await algoRes.json();
+    const prof = await profRes.json();
+    lastDatasetMeta = ds;
+    lastQualityData = qual;
+    lastProfileData = prof;
 
     document.getElementById("activeDatasetPill").textContent = ds.filename.toUpperCase();
     document.getElementById("datasetShapeBadge").textContent = `${ds.row_count ?? 0} ROWS × ${ds.column_count ?? 0} COLS`;
@@ -542,6 +681,7 @@ async function selectDataset(datasetId) {
 
     setProblemType(algoData.inferred_mode || "classification", false);
     all20Algorithms = algoData.algorithms || [];
+    renderCategoryCards(algoData.inferred_mode || "classification", tasks);
     render20Algorithms();
 
     const firstPossible = all20Algorithms.find((a) => a.possible) || all20Algorithms[0];
@@ -555,9 +695,11 @@ function renderFeatureCheckboxes(cols) {
   document.getElementById("featureCheckboxes").innerHTML = cols.map((col) => {
     const active = selectedFeatures.includes(col);
     return `
-      <button type="button" onclick="toggleFeature('${col}')" class="aura-pill px-3 py-1 font-label text-label-sm ${
-        active ? "aura-primary-btn" : "aura-card-alt aura-muted"
-      }">${col}</button>
+      <button type="button" onclick="toggleFeature('${col}')" class="aura-pill px-3 py-1 font-label text-xs transition ${
+        active
+          ? "bg-white border border-[var(--primary2)]/50 text-[var(--deep)] font-semibold shadow-sm"
+          : "bg-white/45 border border-[var(--line)] text-[var(--muted)] line-through opacity-65"
+      }">${active ? "✓ " : ""}${col}</button>
     `;
   }).join("");
 }
@@ -586,7 +728,7 @@ function setProblemType(ptype, rerun) {
   document.querySelectorAll(".ptype-btn").forEach((b) => {
     const on = b.dataset.ptype === ptype;
     b.classList.toggle("aura-primary-btn", on);
-    b.classList.toggle("aura-card-alt", !on);
+    b.classList.toggle("text-[var(--muted)]", !on);
   });
   if (rerun && all20Algorithms.length) {
     const match = all20Algorithms.find((a) => a.category === ptype);
@@ -606,6 +748,153 @@ async function saveTargetColumn() {
     showToast(`Target updated to ${target || "Unsupervised"}`);
     await selectDataset(currentDatasetId);
   }
+}
+
+// --- Stage 1: 3 Ranked Problem-Type Overview Cards ---
+function renderCategoryCards(inferredMode, tasksData) {
+  const grid = document.getElementById("category-3-grid");
+  if (!grid) return;
+
+  const target = lastDatasetMeta?.target_column;
+  const rows = lastDatasetMeta?.row_count ?? 0;
+  const cols = lastDatasetMeta?.column_count ?? 0;
+  const bestMode = (inferredMode || "classification").toLowerCase();
+
+  const meta = {
+    classification: {
+      title: "Classification",
+      icon: "category",
+      count: all20Algorithms.filter((a) => a.category === "classification").length || 9,
+      whyGood: target
+        ? `Your target column "${target}" contains discrete categories/classes. Classification models learn decision boundaries to predict which class a row belongs to.`
+        : "Predicts discrete labels or categories (e.g., Yes/No, Churn/Stay, Risk Grade).",
+      whyNot: target
+        ? `Your target "${target}" is continuous numbers — predicting exact numeric values fits Regression better than Classification.`
+        : "Requires a categorical target column; select one above or use Clustering instead.",
+    },
+    regression: {
+      title: "Regression",
+      icon: "trending_up",
+      count: all20Algorithms.filter((a) => a.category === "regression").length || 8,
+      whyGood: target
+        ? `Your target column "${target}" is a continuous numeric value. Regression models learn trends and weights to predict exact quantities.`
+        : "Predicts continuous numeric values (e.g., Price, Salary, Revenue).",
+      whyNot: target
+        ? `Your target "${target}" is categorical classes — Regression outputs continuous numbers, so Classification is a stronger fit.`
+        : "Requires a numeric target column; select a numeric target above.",
+    },
+    clustering: {
+      title: "Clustering",
+      icon: "bubble_chart",
+      count: all20Algorithms.filter((a) => a.category === "clustering").length || 3,
+      whyGood: `Unsupervised discovery across your ${rows} rows and ${cols} columns — groups similar data points into natural clusters without needing a target label.`,
+      whyNot: `Since you selected target "${target}", supervised ${bestMode === "regression" ? "Regression" : "Classification"} directly predicts "${target}", whereas Clustering only discovers hidden groups.`,
+    },
+  };
+
+  // Order: #1 Best Match first, #2 Secondary/Clustering, #3 Least Ideal
+  const order = bestMode === "regression"
+    ? ["regression", "clustering", "classification"]
+    : bestMode === "clustering"
+      ? ["clustering", "classification", "regression"]
+      : ["classification", "clustering", "regression"];
+
+  grid.innerHTML = order.map((catKey, idx) => {
+    const info = meta[catKey];
+    const isBest = idx === 0;
+    const catAlgos = all20Algorithms
+      .filter((a) => a.category === catKey)
+      .sort((a, b) => (a.rank || 99) - (b.rank || 99));
+    const top3 = catAlgos.slice(0, 3);
+    const anyPossible = catAlgos.some((a) => a.possible);
+    const rankLabel = isBest ? "#1 BEST MATCH" : anyPossible ? `#${idx + 1} ALTERNATIVE` : `#${idx + 1} NOT IDEAL`;
+    const rankCls = isBest
+      ? "bg-emerald-500/15 text-emerald-700"
+      : anyPossible
+        ? "bg-[var(--card)] text-[var(--deep)]"
+        : "bg-rose-500/10 text-rose-700";
+
+    const reasonText = isBest ? info.whyGood : (catKey === "clustering" ? info.whyGood : info.whyNot);
+
+    return `
+      <article onclick="openCategoryAlgorithms('${catKey}')"
+        class="aura-card aura-card-3d p-6 flex flex-col justify-between gap-5 cursor-pointer ${
+          isBest ? "ring-2 ring-[var(--deep)] bg-gradient-to-br from-white to-[var(--card)]/45" : ""
+        }">
+        <div class="flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="aura-pill px-3 py-1 font-label text-[11px] font-bold ${rankCls}">${rankLabel}</span>
+            <span class="font-label text-xs font-semibold aura-muted">${info.count} algorithms</span>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl ${isBest ? "aura-primary-btn" : "bg-[var(--card)] text-[var(--deep)]"} flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined">${info.icon}</span>
+            </div>
+            <div>
+              <h3 class="font-head text-2xl font-extrabold leading-tight">${info.title}</h3>
+              <span class="text-xs text-[var(--muted)]">${isBest ? "Recommended for this dataset" : anyPossible ? "Available to explore" : "Better suited for other targets"}</span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-[var(--bg)] border border-[var(--line)] p-4 text-sm leading-relaxed">
+            <span class="font-head text-[11px] font-bold uppercase block mb-1 ${isBest ? "text-[var(--deep)]" : "text-[var(--muted)]"}">
+              ${isBest ? "Why this fits best:" : "How this applies:"}
+            </span>
+            <span class="text-[var(--muted)]">${reasonText}</span>
+          </div>
+
+          <div>
+            <span class="font-head text-[11px] font-bold uppercase text-[var(--muted)] block mb-2">Top Algorithms Inside</span>
+            <div class="flex flex-wrap gap-1.5">
+              ${top3.map((a) => `<span class="rounded-full bg-[var(--card)] px-3 py-1 text-xs font-bold text-[var(--deep)]">${a.name}</span>`).join("")}
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-[var(--line)] text-sm font-bold text-[var(--deep)]">
+          <span>Explore ${info.title} Algorithms</span>
+          <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function openCategoryAlgorithms(catKey) {
+  activeAlgoFilter = catKey || "all";
+  document.querySelectorAll(".algo-filter-btn").forEach((b) => {
+    const on = b.dataset.algoFilter === activeAlgoFilter;
+    b.classList.toggle("aura-primary-btn", on);
+    b.classList.toggle("bg-white", !on);
+    b.classList.toggle("border", !on);
+    b.classList.toggle("border-[var(--line)]", !on);
+    b.classList.toggle("aura-muted", !on);
+  });
+
+  const titleEl = document.getElementById("gallery-view-title");
+  if (titleEl) {
+    const labels = {
+      all: "All 20 Algorithms · Ranked for Your Dataset",
+      classification: "Classification Algorithms (9)",
+      regression: "Regression Algorithms (8)",
+      clustering: "Clustering Algorithms (3)",
+    };
+    titleEl.textContent = labels[activeAlgoFilter] || labels.all;
+  }
+
+  document.getElementById("learning-categories-view")?.classList.add("hidden");
+  document.getElementById("learning-detail-view")?.classList.add("hidden");
+  document.getElementById("learning-gallery-view")?.classList.remove("hidden");
+  render20Algorithms();
+  document.getElementById("learning-gallery-view")?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function backToProblemTypes() {
+  document.getElementById("learning-gallery-view")?.classList.add("hidden");
+  document.getElementById("learning-detail-view")?.classList.add("hidden");
+  document.getElementById("learning-categories-view")?.classList.remove("hidden");
+  document.getElementById("learning-categories-view")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 // --- All 20 Algorithms Explorer ---
@@ -665,8 +954,7 @@ function render20Algorithms() {
     const speed = algo.speed_score || 5;
     return `
       <article onclick="selectAlgoByIndex(${all20Algorithms.indexOf(algo)})"
-        style="animation-delay:${Math.min(idx * 35, 350)}ms;"
-        class="anim-rise aura-card aura-card-3d p-6 flex flex-col justify-between gap-5 cursor-pointer ${
+        class="aura-card aura-card-3d p-5 flex flex-col justify-between gap-4 cursor-pointer ${
           isActive ? "ring-2 ring-[var(--deep)] bg-[var(--card)]/40" : ""
         }">
         <div class="flex flex-col gap-3.5">
@@ -745,7 +1033,7 @@ function selectAlgoForLearning(algo) {
   document.getElementById("compare-results-grid").classList.add("hidden");
 
   setProblemType(algo.category, false);
-  document.getElementById("learn-algo-category-badge").textContent = `${algo.category.toUpperCase()} // REAL SCIKIT-LEARN EXECUTION`;
+  document.getElementById("learn-algo-category-badge").textContent = `${algo.category.toUpperCase()} ALGORITHM`;
   document.getElementById("learn-algo-title").textContent = algo.name;
   document.getElementById("learn-algo-subtitle").textContent = algo.summary;
 
