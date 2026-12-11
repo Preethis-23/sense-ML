@@ -3,373 +3,474 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SenseML — Learning Mode &amp; AutoML Studio</title>
+  <title>SenseML — Light Blue Edition</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">
     globalThis.tailwind = globalThis.tailwind || {};
     globalThis.tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           colors: {
             'accent': '#E11D48',
-            'light-primary': '#0037B0',
+            'light-primary': 'var(--deep)',
             'light-on-primary': '#FFFFFF',
-            'light-tertiary': '#8E0026',
-            'light-background': '#F7F9FD',
-            'light-surface': '#F7F9FD',
-            'light-surface-container-lowest': '#FFFFFF',
-            'light-surface-container-low': '#F2F4F8',
-            'light-surface-container': '#ECEEF2',
-            'light-surface-container-highest': '#E0E3E6',
-            'light-on-surface': '#191C1F',
-            'light-on-surface-variant': '#434655',
-            'light-outline-variant': '#C4C5D7',
-            'light-inverse-surface': '#2D3134',
-            'light-inverse-on-surface': '#EFF1F5',
-            'dark-surface-container-lowest': '#0B0F11',
-          },
-          borderRadius: {
-            'sm': '8px',
-            'DEFAULT': '16px',
-            'md': '20px',
-            'lg': '24px',
-            'xl': '32px',
-            'full': '9999px',
+            'light-outline-variant': 'var(--line)',
+            'light-inverse-surface': '#0F172A',
+            'light-inverse-on-surface': '#F0F9FF',
+            'dark-surface-container-lowest': '#0B1220',
           },
           fontFamily: {
-            'display': ['"Fraunces"', 'serif'],
-            'headline': ['"Fraunces"', 'serif'],
-            'title': ['"Outfit"', 'sans-serif'],
-            'body': ['"Outfit"', 'sans-serif'],
-            'label': ['"Fira Code"', 'monospace'],
+            'head': ['"Manrope"', 'system-ui', 'sans-serif'],
+            'display': ['"Manrope"', 'system-ui', 'sans-serif'],
+            'headline': ['"Manrope"', 'system-ui', 'sans-serif'],
+            'title': ['"Manrope"', 'system-ui', 'sans-serif'],
+            'body': ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            'label': ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
           },
           fontSize: {
-            'display-lg': ['50px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '600' }],
-            'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '600' }],
-            'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
-            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
-            'title-lg': ['18px', { lineHeight: '24px', fontWeight: '600' }],
-            'body-lg': ['16px', { lineHeight: '25px', fontWeight: '400' }],
-            'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
-            'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
-            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+            'display-lg': ['48px', { lineHeight: '1.05', letterSpacing: '-0.03em', fontWeight: '800' }],
+            'display-lg-mobile': ['32px', { lineHeight: '1.1', letterSpacing: '-0.02em', fontWeight: '800' }],
+            'headline-lg': ['28px', { lineHeight: '1.2', letterSpacing: '-0.02em', fontWeight: '800' }],
+            'title-lg': ['18px', { lineHeight: '1.35', fontWeight: '700' }],
+            'body-lg': ['16px', { lineHeight: '1.6', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '1.55', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '1.2', fontWeight: '700' }],
+            'label-sm': ['11.5px', { lineHeight: '1.2', letterSpacing: '0.04em', fontWeight: '600' }],
           },
-        },
-      },
+        }
+      }
     };
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Fraunces:opsz,wght@9..144,600&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Manrope:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
   <style>
-    .material-symbols-outlined {
-      display: inline-block;
-      width: 1em;
-      height: 1em;
-      line-height: 1 !important;
-      box-sizing: content-box;
-      overflow: hidden;
-      white-space: nowrap;
-      direction: ltr;
-      vertical-align: middle;
+    [data-theme="ice"] {
+      --bg: #F0F9FF; --card: #E0F2FE; --card2: #FFFFFF; --primary: #38BDF8;
+      --primary2: #0EA5E9; --deep: #0369A1; --ink: #0C4A6E; --muted: #475569;
+      --line: #BAE6FD; --glow: rgba(56, 189, 248, 0.42);
+    }
+    [data-theme="powder"] {
+      --bg: #EFF6FF; --card: #DBEAFE; --card2: #FFFFFF; --primary: #60A5FA;
+      --primary2: #3B82F6; --deep: #1E40AF; --ink: #1E3A8A; --muted: #475569;
+      --line: #BFDBFE; --glow: rgba(96, 165, 250, 0.42);
+    }
+    [data-theme="aqua"] {
+      --bg: #ECFEFF; --card: #CFFAFE; --card2: #FFFFFF; --primary: #22D3EE;
+      --primary2: #06B6D4; --deep: #155E75; --ink: #164E63; --muted: #475569;
+      --line: #A5F3FC; --glow: rgba(34, 211, 238, 0.42);
     }
 
-    :root {
-      --aura-radius-lg: 24px;
-      --aura-radius-md: 16px;
-      --aura-radius-pill: 9999px;
-      --aura-border: 1px solid rgba(196, 197, 215, 0.35);
-      --aura-shadow: 0 20px 45px -15px rgba(25, 28, 31, 0.08);
-      --aura-bg: #F7F9FD;
-      --aura-card-bg: #FFFFFF;
-      --aura-card-alt: #F2F4F8;
-      --aura-text: #191C1F;
-      --aura-text-muted: #434655;
-      --aura-primary: #0037B0;
-      --aura-on-primary: #FFFFFF;
-      --aura-accent: #E11D48;
-      --aura-tilt-x: 0deg;
-      --aura-tilt-y: 0deg;
+    html, body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
-
-    #app-root[data-style="swiss"] {
-      --aura-radius-lg: 4px;
-      --aura-radius-md: 4px;
-      --aura-radius-pill: 4px;
-      --aura-border: 1.5px solid #191C1F;
-      --aura-shadow: 6px 6px 0px #191C1F;
-      --aura-bg: #F7F9FD;
-      --aura-card-bg: #FFFFFF;
-      --aura-card-alt: #ECEEF2;
-      --aura-text: #191C1F;
-      --aura-text-muted: #434655;
-      --aura-primary: #0037B0;
-      --aura-on-primary: #FFFFFF;
-    }
-
-    #app-root[data-style="kinetic"] {
-      --aura-radius-lg: 32px;
-      --aura-radius-md: 20px;
-      --aura-radius-pill: 9999px;
-      --aura-border: 1px solid rgba(255, 255, 255, 0.75);
-      --aura-shadow: 0 24px 60px -12px rgba(0, 55, 176, 0.16);
-      --aura-bg: #ECEEF2;
-      --aura-card-bg: rgba(255, 255, 255, 0.80);
-      --aura-card-alt: rgba(242, 244, 248, 0.78);
-      --aura-text: #191C1F;
-      --aura-text-muted: #434655;
-      --aura-primary: #1D4ED8;
-      --aura-on-primary: #FFFFFF;
-    }
-
-    #app-root[data-style="obsidian"] {
-      --aura-radius-lg: 20px;
-      --aura-radius-md: 14px;
-      --aura-radius-pill: 9999px;
-      --aura-border: 1px solid #323538;
-      --aura-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.65);
-      --aura-bg: #101417;
-      --aura-card-bg: #191C1F;
-      --aura-card-alt: #1D2023;
-      --aura-text: #E0E3E6;
-      --aura-text-muted: #C4C5D7;
-      --aura-primary: #B7C4FF;
-      --aura-on-primary: #002682;
+    h1, h2, h3, .font-head, .font-display, .font-headline {
+      font-family: 'Manrope', system-ui, sans-serif;
     }
 
     .aura-surface {
-      background-color: var(--aura-bg);
-      color: var(--aura-text);
-      transition: background-color 320ms cubic-bezier(0.22, 1, 0.36, 1), color 320ms cubic-bezier(0.22, 1, 0.36, 1);
+      background: var(--bg);
+      color: var(--ink);
+      transition: background-color 450ms ease, color 450ms ease;
     }
-
     .aura-card {
-      background-color: var(--aura-card-bg);
-      border-radius: var(--aura-radius-lg);
-      border: var(--aura-border);
-      box-shadow: var(--aura-shadow);
-      color: var(--aura-text);
-      transition: background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
-                  border-radius 320ms cubic-bezier(0.22, 1, 0.36, 1),
-                  box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      background: var(--card2);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      box-shadow: 0 12px 32px -12px rgba(2, 132, 199, 0.14);
+      transition: background-color 400ms ease, border-color 400ms ease, box-shadow 260ms ease, transform 260ms ease;
     }
-
     .aura-card-alt {
-      background-color: var(--aura-card-alt);
-      border-radius: var(--aura-radius-md);
-      border: var(--aura-border);
-      color: var(--aura-text);
-      transition: background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
-                  border-radius 320ms cubic-bezier(0.22, 1, 0.36, 1);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      transition: background-color 400ms ease, border-color 400ms ease;
     }
-
-    .aura-pill {
-      border-radius: var(--aura-radius-pill);
-      transition: border-radius 320ms cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
-                  background-color 180ms ease,
-                  color 180ms ease;
+    .aura-pill { border-radius: 9999px; }
+    .aura-muted { color: var(--muted); }
+    .aura-primary-btn {
+      background: var(--deep);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px -6px var(--glow);
+      transition: transform 180ms ease, opacity 180ms ease, background-color 300ms ease;
     }
-    .aura-pill:active { transform: scale(0.96); }
-    .aura-muted { color: var(--aura-text-muted); }
-    .aura-primary-btn { background-color: var(--aura-primary); color: var(--aura-on-primary); }
-
-    .aura-stage-tilt {
-      transform: perspective(1200px) rotateX(var(--aura-tilt-x)) rotateY(var(--aura-tilt-y));
-      transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
-      will-change: transform;
-    }
-
-    .style-dot {
-      transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 200ms ease;
-    }
-    .style-dot:hover { transform: scale(1.25); }
-    .style-dot[aria-checked="true"] {
-      transform: scale(1.22);
-      box-shadow: 0 0 0 2px var(--aura-bg), 0 0 0 4px var(--aura-primary);
-    }
+    .aura-primary-btn:hover { opacity: 0.94; }
+    .aura-primary-btn:active { transform: scale(0.97); }
 
     .aura-card-3d {
-      transform-style: preserve-3d;
-      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease;
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease, border-color 240ms ease;
     }
     .aura-card-3d:hover {
-      transform: perspective(900px) rotateX(3deg) rotateY(-3deg) translateY(-6px);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px -14px rgba(2, 132, 199, 0.22);
+      border-color: var(--primary);
     }
 
-    @keyframes tutorMsgIn {
-      from { opacity: 0; transform: translateY(10px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+    @keyframes floaty { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-14px) rotate(1.5deg); } }
+    @keyframes blobMorph {
+      0%, 100% { border-radius: 58% 42% 55% 45%/48% 55% 45% 52%; transform: rotate(0deg) scale(1); }
+      33% { border-radius: 45% 55% 48% 52%/58% 42% 60% 40%; transform: rotate(8deg) scale(1.06); }
+      66% { border-radius: 60% 40% 42% 58%/45% 58% 42% 55%; transform: rotate(-6deg) scale(0.96); }
     }
-    @keyframes typingBounce {
-      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
-      40% { transform: translateY(-5px); opacity: 1; }
+    @keyframes breathe {
+      0%, 100% { box-shadow: 0 0 0 0 var(--glow), 0 16px 40px rgba(2, 132, 199, 0.22); }
+      50% { box-shadow: 0 0 0 14px transparent, 0 22px 56px rgba(2, 132, 199, 0.32); }
     }
+    @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+    @keyframes riseIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes curtain { 0% { transform: translateX(-100%); } 50% { transform: translateX(0); } 100% { transform: translateX(100%); } }
+    @keyframes dashDraw { from { stroke-dashoffset: 420; } to { stroke-dashoffset: 0; } }
+    @keyframes tutorMsgIn { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes typingBounce { 0%, 80%, 100% { transform: translateY(0); opacity: 0.4; } 40% { transform: translateY(-5px); opacity: 1; } }
+
+    .blob { animation: blobMorph 11s ease-in-out infinite; }
+    .floaty { animation: floaty 6s ease-in-out infinite; }
+    .breathe { animation: breathe 3.4s ease-in-out infinite; }
+    .anim-rise { animation: riseIn 550ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .chart-line { stroke-dasharray: 420; animation: dashDraw 2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .shine-text {
+      background: linear-gradient(100deg, var(--deep) 20%, var(--primary2) 45%, #7DD3FC 50%, var(--primary2) 55%, var(--deep) 80%);
+      background-size: 200% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmer 4.5s linear infinite;
+    }
+    .glass { background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.95); }
     .tutor-msg-in { animation: tutorMsgIn 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .typing-dot {
-      display: inline-block; width: 6px; height: 6px; border-radius: 9999px;
-      background-color: var(--aura-primary); animation: typingBounce 1.2s infinite ease-in-out;
-    }
+    .typing-dot { display: inline-block; width: 6px; height: 6px; border-radius: 9999px; background-color: var(--deep); animation: typingBounce 1.2s infinite ease-in-out; }
     .typing-dot:nth-child(2) { animation-delay: 0.18s; }
     .typing-dot:nth-child(3) { animation-delay: 0.36s; }
+    input[type="range"] { accent-color: var(--primary2); }
 
     @media (prefers-reduced-motion: reduce) {
-      .aura-stage-tilt, .aura-card-3d, .tutor-msg-in, .typing-dot { transform: none; animation: none; }
+      *, .blob, .floaty, .breathe, .anim-rise, .tutor-msg-in, .typing-dot { animation: none !important; transition: none !important; }
     }
   </style>
 </head>
 <body class="font-body antialiased">
-  <div id="app-root" data-style="sculpted" class="aura-surface min-h-screen w-full overflow-x-hidden">
+  <div id="app-root" data-theme="ice" class="aura-surface min-h-screen w-full overflow-x-hidden">
+
+    <!-- Blue Curtain Page Transition -->
+    <div id="curtainOverlay" class="pointer-events-none fixed inset-0 z-[80] hidden overflow-hidden">
+      <div class="h-full w-full bg-gradient-to-r from-[#38BDF8] via-[#0EA5E9] to-[#0369A1]" style="animation: curtain 780ms cubic-bezier(.22,1,.36,1) both;"></div>
+    </div>
 
     <!-- Toast Container -->
     <div id="toastContainer" class="fixed top-20 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Corner 4-Style Dots (Sculpted, Swiss, Kinetic, Obsidian) -->
-    <div role="radiogroup" aria-label="Interface style" class="fixed bottom-5 right-5 z-50 aura-card px-3.5 py-2.5 flex items-center gap-3 shadow-lg">
-      <button type="button" data-style-choice="sculpted" aria-checked="true" title="Sculpted" class="style-dot w-4 h-4 rounded-full bg-[#0037B0]"></button>
-      <button type="button" data-style-choice="swiss" aria-checked="false" title="Swiss" class="style-dot w-4 h-4 rounded-full bg-[#191C1F] border border-white/40"></button>
-      <button type="button" data-style-choice="kinetic" aria-checked="false" title="Kinetic" class="style-dot w-4 h-4 rounded-full bg-[#E11D48]"></button>
-      <button type="button" data-style-choice="obsidian" aria-checked="false" title="Obsidian" class="style-dot w-4 h-4 rounded-full bg-[#323538] border border-[#B7C4FF]"></button>
-    </div>
-
-    <!-- Clean Flagship Header with Mode Switcher -->
-    <header class="w-full max-w-[1280px] mx-auto px-6 lg:px-8 py-6 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 aura-pill aura-primary-btn flex items-center justify-center shadow-sm" aria-hidden="true">
-          <!-- Custom ML Neural Network Logo -->
-          <svg viewBox="0 0 32 32" class="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M7 9L16 7M7 9L16 16M7 23L16 16M7 23L16 25M16 7L25 16M16 16L25 16M16 25L25 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.75"/>
-            <circle cx="7" cy="9" r="2.3" fill="currentColor"/>
-            <circle cx="7" cy="23" r="2.3" fill="currentColor"/>
-            <circle cx="16" cy="7" r="2.3" fill="currentColor"/>
-            <circle cx="16" cy="16" r="2.6" fill="currentColor"/>
-            <circle cx="16" cy="25" r="2.3" fill="currentColor"/>
-            <circle cx="25" cy="16" r="2.8" fill="currentColor"/>
-          </svg>
+    <!-- Sticky Full-Width Light Blue Header -->
+    <header class="sticky top-0 z-40 w-full border-b border-[var(--line)] bg-white/80 backdrop-blur-xl">
+      <div class="w-full px-5 sm:px-8 lg:px-12 xl:px-16 py-3.5 flex flex-wrap items-center justify-between gap-4">
+        <!-- Brand + ML SVG Logo -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[var(--primary2)] text-white flex items-center justify-center shadow-lg shadow-sky-200/80" aria-hidden="true">
+            <svg viewBox="0 0 32 32" class="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M7 9L16 7M7 9L16 16M7 23L16 16M7 23L16 25M16 7L25 16M16 16L25 16M16 25L25 16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" opacity="0.8"/>
+              <circle cx="7" cy="9" r="2.3" fill="currentColor"/>
+              <circle cx="7" cy="23" r="2.3" fill="currentColor"/>
+              <circle cx="16" cy="7" r="2.3" fill="currentColor"/>
+              <circle cx="16" cy="16" r="2.7" fill="currentColor"/>
+              <circle cx="16" cy="25" r="2.3" fill="currentColor"/>
+              <circle cx="25" cy="16" r="2.8" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="font-head text-xl font-extrabold tracking-tight leading-none">SenseML</span>
+            <span class="hidden sm:inline-flex rounded-full bg-[var(--card)] px-2.5 py-1 font-label text-[11px] font-bold text-[var(--deep)]">LIGHT BLUE EDITION</span>
+          </div>
         </div>
-        <div class="flex flex-col">
-          <span class="font-display text-title-lg leading-none">SenseML</span>
-          <span class="font-label text-label-sm aura-muted">INTERACTIVE ML PLATFORM</span>
+
+        <!-- Center Mode Switcher (Visible in Platform) -->
+        <div id="platformModeTabs" role="tablist" aria-label="Application Mode" class="hidden flex items-center gap-1.5 p-1 rounded-full bg-[var(--card)]">
+          <button type="button" id="mode-learning-btn" onclick="switchAppMode('learning')" class="aura-pill aura-primary-btn px-5 py-2 font-body text-label-lg">
+            Learning Mode
+          </button>
+          <button type="button" id="mode-pro-btn" onclick="switchAppMode('professional')" class="aura-pill aura-muted px-5 py-2 font-body text-label-lg hover:opacity-80">
+            Professional AutoML
+          </button>
         </div>
-      </div>
 
-      <!-- Mode Switcher: Learning Mode vs Professional Mode -->
-      <div role="tablist" aria-label="Application Mode" class="flex items-center gap-1.5 p-1.5 aura-card-alt aura-pill">
-        <button type="button" id="mode-learning-btn" onclick="switchAppMode('learning')" class="aura-pill aura-primary-btn px-5 py-2 font-body text-label-lg">
-          Learning Mode
-        </button>
-        <button type="button" id="mode-pro-btn" onclick="switchAppMode('professional')" class="aura-pill aura-muted px-5 py-2 font-body text-label-lg hover:opacity-80">
-          Professional AutoML
-        </button>
-      </div>
+        <!-- Right Controls: Light Blue Themes + Intro Forms + Back / Dataset Badge -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- 3 Light Blue Shade Switcher -->
+          <div class="flex items-center rounded-full bg-[var(--card)] p-1" aria-label="Theme switcher">
+            <button type="button" onclick="setLightBlueTheme('ice')" data-theme-btn="ice" class="theme-btn flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11px] font-bold shadow-sm transition">
+              <span class="h-3 w-3 rounded-full" style="background: linear-gradient(135deg,#F0F9FF,#38BDF8);"></span>
+              <span class="hidden md:inline">ICE</span>
+            </button>
+            <button type="button" onclick="setLightBlueTheme('powder')" data-theme-btn="powder" class="theme-btn flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold opacity-75 transition">
+              <span class="h-3 w-3 rounded-full" style="background: linear-gradient(135deg,#EFF6FF,#60A5FA);"></span>
+              <span class="hidden md:inline">POWDER</span>
+            </button>
+            <button type="button" onclick="setLightBlueTheme('aqua')" data-theme-btn="aqua" class="theme-btn flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold opacity-75 transition">
+              <span class="h-3 w-3 rounded-full" style="background: linear-gradient(135deg,#ECFEFF,#22D3EE);"></span>
+              <span class="hidden md:inline">AQUA MIST</span>
+            </button>
+          </div>
 
-      <div class="flex items-center gap-3">
-        <span id="activeDatasetPill" class="hidden sm:inline-flex px-4 py-1.5 aura-pill aura-card-alt font-label text-label-sm whitespace-nowrap">
-          NO DATASET
-        </span>
+          <!-- Intro Hero Form Switcher -->
+          <div id="introFormTabs" class="flex items-center rounded-full bg-[var(--card)] p-1" aria-label="Intro layout form">
+            <button type="button" onclick="setIntroForm('A')" data-form-btn="A" class="form-btn rounded-full bg-[var(--deep)] text-white px-3 py-1.5 text-xs font-bold shadow-sm">Form A</button>
+            <button type="button" onclick="setIntroForm('B')" data-form-btn="B" class="form-btn rounded-full px-3 py-1.5 text-xs font-bold opacity-75">Form B</button>
+            <button type="button" onclick="setIntroForm('C')" data-form-btn="C" class="form-btn rounded-full px-3 py-1.5 text-xs font-bold opacity-75">Form C</button>
+          </div>
+
+          <!-- Active Dataset Full Filename + Enter/Back Button -->
+          <span id="activeDatasetPill" class="hidden px-4 py-1.5 rounded-full bg-[var(--card)] font-label text-label-sm whitespace-nowrap">
+            NO DATASET
+          </span>
+          <button type="button" id="btnBackToIntro" onclick="toggleIntroView('intro')" class="hidden rounded-full border border-[var(--line)] bg-white px-4 py-1.5 text-xs font-bold hover:bg-[var(--card)] transition">
+            ← Back to Intro
+          </button>
+          <button type="button" id="btnHeaderEnter" onclick="toggleIntroView('platform')" class="aura-pill aura-primary-btn px-5 py-2 text-xs font-bold">
+            Enter Platform →
+          </button>
+        </div>
       </div>
     </header>
 
-    <!-- Spacious Main Workspace -->
-    <main class="w-full max-w-[1280px] mx-auto px-6 lg:px-8 pb-24 flex flex-col gap-16">
+    <!-- =================================================================== -->
+    <!-- INTRO LANDING VIEW (Light Blue Edition: Form A / B / C)             -->
+    <!-- =================================================================== -->
+    <section id="intro-view" class="relative overflow-hidden">
+      <div class="blob pointer-events-none absolute -left-24 top-10 h-80 w-80 bg-[#BAE6FD] opacity-70 blur-3xl"></div>
+      <div class="blob pointer-events-none absolute right-[8%] top-28 h-72 w-72 bg-[#7DD3FC] opacity-60 blur-3xl" style="animation-delay:-4s;"></div>
+      <div class="blob pointer-events-none absolute bottom-0 left-[40%] h-64 w-64 bg-white opacity-80 blur-3xl"></div>
 
-      <!-- =================================================================== -->
-      <!-- SHARED STEP: DATASET UPLOAD, FEATURE SELECTION & PROBLEM TYPE       -->
-      <!-- =================================================================== -->
-      <section id="dataset-stage" class="flex flex-col gap-8 pt-2">
-        <!-- Band 1: Spacious Editorial Hero (Left) + Source Upload Dropzone (Right) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div class="lg:col-span-6 flex flex-col gap-5">
-            <span class="font-label text-label-sm aura-muted uppercase tracking-wider">STEP 01 // UPLOAD &amp; CONFIGURE DATA</span>
-            <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-balance">
-              Learn ML by experimenting.
-            </h1>
-            <p class="font-body text-body-lg aura-muted text-pretty max-w-xl">
-              Upload any CSV dataset, choose your target and input features, and watch real Scikit-learn algorithms learn and adapt live.
+      <div class="relative w-full px-5 sm:px-8 lg:px-12 xl:px-16 py-12 lg:py-16">
+        <!-- Form A: Split Hero -->
+        <div id="hero-form-A" class="anim-rise grid items-center gap-12 lg:grid-cols-12">
+          <div class="lg:col-span-6">
+            <p class="mb-5 inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-bold shadow-sm border border-[var(--line)]">
+              <span class="material-symbols-outlined text-[16px] text-[var(--primary2)]">auto_awesome</span>
+              Machine learning, made crystal clear
             </p>
-            <div class="flex flex-wrap items-center gap-2.5 pt-1">
-              <span class="font-label text-label-sm aura-muted mr-1">TRY SAMPLE:</span>
-              <button type="button" onclick="loadSample('telco_churn')" class="aura-pill aura-card px-4 py-1.5 font-label text-label-sm hover:opacity-80">telco_churn</button>
-              <button type="button" onclick="loadSample('credit_risk')" class="aura-pill aura-card px-4 py-1.5 font-label text-label-sm hover:opacity-80">credit_risk</button>
-              <button type="button" onclick="loadSample('housing_idx')" class="aura-pill aura-card px-4 py-1.5 font-label text-label-sm hover:opacity-80">housing_idx</button>
+            <h1 class="font-head text-[clamp(2.8rem,5.5vw,5rem)] font-extrabold leading-[0.96] tracking-tight">
+              Learn it.<br><span class="shine-text">Build it. Ship it.</span>
+            </h1>
+            <p class="mt-6 max-w-2xl text-base sm:text-lg leading-relaxed text-[var(--muted)]">
+              Upload any CSV or Excel dataset, understand how 20 Scikit-learn &amp; boosting algorithms calculate answers in 2D/3D, or run automated 5-fold cross-validation in seconds.
+            </p>
+            <div class="mt-8 flex flex-wrap gap-3.5">
+              <button type="button" onclick="toggleIntroView('platform')" class="breathe group flex items-center gap-2 rounded-full bg-[var(--deep)] px-7 py-4 text-sm font-bold text-white">
+                Enter Full-Screen Platform
+                <span class="material-symbols-outlined text-[18px] transition group-hover:translate-x-1">arrow_forward</span>
+              </button>
+              <button type="button" onclick="setIntroForm('B')" class="rounded-full border border-[var(--line)] bg-white px-6 py-4 text-sm font-bold hover:bg-[var(--card)]">
+                Try Centered View →
+              </button>
+            </div>
+            <div class="mt-10 flex flex-wrap gap-10 text-sm">
+              <div><b class="block font-head text-2xl font-extrabold">20</b><span class="text-[var(--muted)]">ML algorithms</span></div>
+              <div><b class="block font-head text-2xl font-extrabold">2D / 3D</b><span class="text-[var(--muted)]">interactive visuals</span></div>
+              <div><b class="block font-head text-2xl font-extrabold">5-Fold</b><span class="text-[var(--muted)]">AutoML benchmarks</span></div>
             </div>
           </div>
 
-          <div class="lg:col-span-6">
-            <div class="aura-card p-7 flex flex-col gap-4">
+          <div class="lg:col-span-6 relative">
+            <div class="rounded-[2rem] border border-white bg-white/85 p-6 sm:p-8 shadow-2xl shadow-sky-200/80 backdrop-blur">
               <div class="flex items-center justify-between">
-                <span class="font-body text-title-lg">Source Dataset</span>
-                <span id="datasetShapeBadge" class="aura-pill aura-card-alt px-3 py-1 font-label text-label-sm aura-muted tabular-nums">—</span>
-              </div>
-
-              <div id="dropZone" class="aura-card-alt py-8 px-6 border-2 border-dashed border-light-outline-variant/60 hover:border-light-primary cursor-pointer flex flex-col items-center text-center gap-2.5 transition-colors">
-                <input id="fileInput" type="file" accept=".csv,.xlsx,.xls" class="hidden">
-                <span class="material-symbols-outlined text-3xl text-light-primary">upload_file</span>
-                <p class="font-body text-label-lg">Drop CSV / Excel here or click to browse</p>
-                <p class="font-body text-body-md aura-muted">Real profiling, missing value &amp; duplicate detection</p>
-              </div>
-
-              <div id="uploadProgressWrap" class="hidden">
-                <div class="w-full h-1.5 rounded-full bg-light-surface-container-highest overflow-hidden">
-                  <div class="h-full bg-light-primary w-2/3 animate-pulse"></div>
+                <div>
+                  <p class="font-label text-xs text-[var(--muted)]">LIVE MODEL PREVIEW</p>
+                  <p class="font-head text-2xl font-extrabold mt-0.5">XGBoost · telco_churn</p>
                 </div>
+                <span class="rounded-full bg-[var(--card)] px-3.5 py-1.5 text-xs font-bold text-[var(--deep)]">96.4% accuracy</span>
               </div>
+              <svg viewBox="0 0 420 180" class="mt-5 w-full">
+                <path d="M0 145 C60 125 90 68 150 88 C210 108 240 42 310 35 C360 30 390 16 420 10" fill="none" stroke="#0EA5E9" stroke-width="4" stroke-linecap="round" class="chart-line"/>
+                <path d="M0 162 C70 154 130 124 210 118 C280 112 340 86 420 70" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="5 6" opacity="0.7"/>
+              </svg>
+              <div class="grid grid-cols-3 gap-4 mt-2">
+                <div class="rounded-2xl bg-[var(--bg)] p-4"><p class="text-xs font-bold text-[var(--muted)]">Accuracy</p><p class="font-head text-xl font-extrabold mt-0.5">96.4%</p></div>
+                <div class="rounded-2xl bg-[var(--bg)] p-4"><p class="text-xs font-bold text-[var(--muted)]">ROC-AUC</p><p class="font-head text-xl font-extrabold mt-0.5">0.984</p></div>
+                <div class="rounded-2xl bg-[var(--bg)] p-4"><p class="text-xs font-bold text-[var(--muted)]">CV Folds</p><p class="font-head text-xl font-extrabold mt-0.5">5-Fold</p></div>
+              </div>
+            </div>
+            <div class="floaty glass hidden sm:block absolute -bottom-5 -left-4 rounded-2xl p-3.5 shadow-xl">
+              <p class="text-xs font-bold">✦ Math Proof Built-In</p>
+              <p class="max-w-[200px] text-xs text-[var(--muted)]">Plug real dataset rows straight into every formula.</p>
+            </div>
+            <div class="floaty glass hidden sm:block absolute -right-2 -top-5 rounded-2xl p-3.5 shadow-xl" style="animation-delay:-2s;">
+              <p class="text-xs font-bold text-sky-700">● Real Scikit-learn</p>
+              <p class="text-xs text-[var(--muted)]">2D Lab + 3D Orbit View</p>
             </div>
           </div>
         </div>
 
-        <!-- Band 2: Full-Width 3-Column Configuration Strip (Airy & Balanced) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <!-- Health & Target Setup -->
-          <div class="lg:col-span-5 aura-card p-6 flex flex-col sm:flex-row items-center gap-6">
-            <div class="flex flex-col items-center text-center gap-1.5 shrink-0">
-              <span class="font-label text-label-sm aura-muted">QUALITY SCORE</span>
-              <div class="relative w-24 h-24 flex items-center justify-center">
-                <svg viewBox="0 0 120 120" class="w-24 h-24 -rotate-90">
-                  <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(196,197,215,0.3)" stroke-width="10"></circle>
-                  <circle id="qualityRing" cx="60" cy="60" r="50" fill="none" stroke="var(--aura-primary)" stroke-width="10" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" class="transition-all duration-700"></circle>
-                </svg>
-                <span id="qualityScoreBig" class="absolute font-display text-2xl">—</span>
+        <!-- Form B: Centered Hero -->
+        <div id="hero-form-B" class="hidden anim-rise mx-auto max-w-5xl text-center py-6">
+          <p class="mx-auto mb-4 w-fit rounded-full bg-white px-4 py-1.5 text-xs font-bold shadow-sm border border-[var(--line)]">✦ A calmer way to master Machine Learning</p>
+          <h2 class="font-head text-[clamp(2.8rem,6.5vw,5rem)] font-extrabold leading-[0.95] tracking-tight">
+            Machine learning<br><span class="shine-text">in soft focus.</span>
+          </h2>
+          <p class="mx-auto mt-5 max-w-2xl text-lg text-[var(--muted)]">One centered workspace. Real dataset diagnostics, live mathematical proofs, and AutoML benchmarks side-by-side.</p>
+          <div class="mt-8 flex flex-wrap justify-center gap-3.5">
+            <button type="button" onclick="toggleIntroView('platform')" class="breathe rounded-full bg-[var(--deep)] px-8 py-4 text-sm font-bold text-white">Enter Platform →</button>
+            <button type="button" onclick="setIntroForm('C')" class="rounded-full bg-white px-6 py-4 text-sm font-bold shadow border border-[var(--line)]">Try Immersive →</button>
+          </div>
+        </div>
+
+        <!-- Form C: Immersive Banner -->
+        <div id="hero-form-C" class="hidden anim-rise relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-[#0EA5E9] via-[#38BDF8] to-[#0369A1] px-8 py-16 text-center text-white shadow-2xl sm:px-14 sm:py-24">
+          <div class="blob pointer-events-none absolute -left-10 top-0 h-64 w-64 bg-white/20 blur-2xl"></div>
+          <div class="blob pointer-events-none absolute bottom-0 right-0 h-72 w-72 bg-cyan-200/40 blur-3xl"></div>
+          <div class="relative">
+            <p class="font-label text-xs font-bold tracking-[0.25em]">SENSEML · IMMERSIVE</p>
+            <h2 class="mx-auto mt-4 max-w-4xl font-head text-[clamp(2.6rem,6vw,4.8rem)] font-extrabold leading-[0.95]">Step inside the model.</h2>
+            <p class="mx-auto mt-4 max-w-2xl text-lg text-white/90">Full-screen interactive ML education, 5-fold AutoML benchmarking, and BYOK AI guidance in one sky-blue workspace.</p>
+            <div class="mt-8 flex justify-center gap-3.5">
+              <button type="button" onclick="toggleIntroView('platform')" class="rounded-full bg-white px-8 py-4 text-sm font-extrabold text-sky-900 shadow-lg">Enter Platform →</button>
+              <button type="button" onclick="setIntroForm('A')" class="rounded-full border border-white/50 px-6 py-4 text-sm font-bold">Back to Split</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Pillar Cards -->
+        <div class="mt-14 grid gap-6 md:grid-cols-3">
+          <div class="aura-card-3d rounded-[1.75rem] border border-[var(--line)] bg-[var(--card)] p-7 shadow-sm">
+            <div class="grid h-12 w-12 place-items-center rounded-2xl bg-white text-[var(--deep)] shadow-sm">
+              <span class="material-symbols-outlined">database</span>
+            </div>
+            <h3 class="mt-5 font-head text-xl font-extrabold">01 · Start with data</h3>
+            <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">Upload any CSV/Excel dataset or pick a built-in demo, inspect health score (0–100), select input features, and set your target.</p>
+          </div>
+          <div class="aura-card-3d rounded-[1.75rem] border border-[var(--line)] bg-[var(--card)] p-7 shadow-sm">
+            <div class="grid h-12 w-12 place-items-center rounded-2xl bg-white text-[var(--deep)] shadow-sm">
+              <span class="material-symbols-outlined">hub</span>
+            </div>
+            <h3 class="mt-5 font-head text-xl font-extrabold">02 · Learn the why</h3>
+            <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">Explore 20 ranked algorithms with 2D/3D visuals, real row mathematical proofs, hyperparameter sliders, and side-by-side comparisons.</p>
+          </div>
+          <div class="aura-card-3d rounded-[1.75rem] border border-[var(--line)] bg-[var(--card)] p-7 shadow-sm">
+            <div class="grid h-12 w-12 place-items-center rounded-2xl bg-white text-[var(--deep)] shadow-sm">
+              <span class="material-symbols-outlined">emoji_events</span>
+            </div>
+            <h3 class="mt-5 font-head text-xl font-extrabold">03 · Ship the best</h3>
+            <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">AutoML benchmarks models with 5-fold CV, explains the winner, runs batch predictions, and exports .pkl pipelines + Python code.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- FULL-SCREEN PLATFORM WORKSPACE (Full Width, Generous Sizing)        -->
+    <!-- =================================================================== -->
+    <main id="platform-view" class="hidden w-full px-5 sm:px-8 lg:px-12 xl:px-16 pb-20 pt-8 flex flex-col gap-10">
+
+      <!-- Platform Title Bar -->
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="font-label text-label-sm text-[var(--deep)] uppercase">FULL-SCREEN WORKSPACE // REAL SCIKIT-LEARN &amp; AUTOML</span>
+          <h1 class="font-head text-[clamp(2rem,3.4vw,3rem)] font-extrabold leading-tight tracking-tight mt-1">Platform Studio</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <span id="datasetShapeBadge" class="aura-pill bg-white border border-[var(--line)] px-4 py-2 font-label text-label-sm tabular-nums">—</span>
+        </div>
+      </div>
+
+      <!-- STEP 01: DATASET STUDIO (Full Width 12-Col Grid, Real Upload + Samples + Health + Features + Saved) -->
+      <section id="dataset-stage" class="aura-card p-6 sm:p-8 flex flex-col gap-7">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="font-label text-label-sm text-[var(--deep)]">STEP 01 // UPLOAD &amp; CONFIGURE DATA</span>
+            <h2 class="font-head text-2xl font-extrabold mt-0.5">Dataset, Target &amp; Input Features</h2>
+          </div>
+          <button type="button" onclick="loadDatasets()" class="aura-pill bg-[var(--card)] px-4 py-2 font-label text-label-sm text-[var(--deep)] hover:opacity-85">↻ REFRESH DATASETS</button>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-7 items-stretch">
+          <!-- Left 5 cols: Real CSV/Excel Uploader + 3 Sample Dataset Cards -->
+          <div class="xl:col-span-5 flex flex-col gap-5">
+            <div id="dropZone" class="aura-card-alt py-7 px-6 border-2 border-dashed border-[var(--line)] hover:border-[var(--deep)] cursor-pointer flex flex-col items-center text-center gap-2 transition-colors">
+              <input id="fileInput" type="file" accept=".csv,.xlsx,.xls" class="hidden">
+              <div class="w-11 h-11 rounded-2xl bg-[var(--card)] text-[var(--deep)] flex items-center justify-center">
+                <span class="material-symbols-outlined text-2xl">upload_file</span>
               </div>
-              <span id="qualityGradeLabel" class="font-label text-label-sm aura-muted">Load dataset</span>
+              <p class="font-head text-base font-bold">Drop CSV or Excel (.csv, .xlsx) here or browse</p>
+              <p class="text-xs text-[var(--muted)]">Instant quality profiling, missing-value diagnosis &amp; task detection</p>
             </div>
 
-            <div class="flex-1 w-full flex flex-col gap-4">
+            <div id="uploadProgressWrap" class="hidden">
+              <div class="w-full h-1.5 rounded-full bg-[var(--card)] overflow-hidden">
+                <div class="h-full bg-[var(--deep)] w-2/3 animate-pulse"></div>
+              </div>
+            </div>
+
+            <div>
+              <span class="font-label text-label-sm aura-muted block mb-2.5">OR LOAD A BUILT-IN SAMPLE DATASET</span>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <button type="button" onclick="loadSample('telco_churn')" class="rounded-2xl border border-[var(--line)] bg-[var(--bg)] hover:border-[var(--deep)] hover:bg-[var(--card)] p-3.5 text-left transition">
+                  <p class="font-head text-sm font-extrabold">telco_churn</p>
+                  <p class="text-xs text-[var(--muted)] mt-1">Customer churn · Classification</p>
+                </button>
+                <button type="button" onclick="loadSample('credit_risk')" class="rounded-2xl border border-[var(--line)] bg-[var(--bg)] hover:border-[var(--deep)] hover:bg-[var(--card)] p-3.5 text-left transition">
+                  <p class="font-head text-sm font-extrabold">credit_risk</p>
+                  <p class="text-xs text-[var(--muted)] mt-1">Loan risk · Classification</p>
+                </button>
+                <button type="button" onclick="loadSample('housing_idx')" class="rounded-2xl border border-[var(--line)] bg-[var(--bg)] hover:border-[var(--deep)] hover:bg-[var(--card)] p-3.5 text-left transition">
+                  <p class="font-head text-sm font-extrabold">housing_idx</p>
+                  <p class="text-xs text-[var(--muted)] mt-1">Home prices · Regression</p>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Middle 4 cols: Quality Score Ring + Target Column + Problem Type + Input Features -->
+          <div class="xl:col-span-4 rounded-3xl bg-[var(--card)]/70 border border-[var(--line)] p-6 flex flex-col justify-between gap-5">
+            <div class="flex items-center gap-5">
+              <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+                <svg viewBox="0 0 120 120" class="w-24 h-24 -rotate-90">
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="#FFFFFF" stroke-width="11"></circle>
+                  <circle id="qualityRing" cx="60" cy="60" r="50" fill="none" stroke="var(--deep)" stroke-width="11" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" class="transition-all duration-700"></circle>
+                </svg>
+                <span id="qualityScoreBig" class="absolute font-head text-2xl font-extrabold">—</span>
+              </div>
+              <div>
+                <span class="font-label text-label-sm aura-muted">DATA HEALTH SCORE</span>
+                <p id="qualityGradeLabel" class="font-head text-lg font-extrabold mt-0.5">Load a dataset</p>
+                <p class="text-xs text-[var(--muted)] mt-0.5">Completeness · consistency · balance</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
                 <span class="font-label text-label-sm aura-muted">TARGET COLUMN</span>
                 <div class="flex gap-2 mt-1.5">
-                  <select id="targetSelect" class="flex-1 min-w-0 aura-pill aura-card-alt px-3.5 py-2 text-body-md border-0 focus:ring-2 focus:ring-light-primary"></select>
-                  <button type="button" onclick="saveTargetColumn()" class="aura-pill aura-primary-btn px-4 py-2 font-body text-label-lg shrink-0">Apply</button>
+                  <select id="targetSelect" class="flex-1 min-w-0 rounded-full bg-white border border-[var(--line)] px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-[var(--primary)]"></select>
+                  <button type="button" onclick="saveTargetColumn()" class="aura-pill aura-primary-btn px-4 py-2 text-xs font-bold shrink-0">Apply</button>
                 </div>
               </div>
-
               <div>
                 <span class="font-label text-label-sm aura-muted">PROBLEM TYPE</span>
                 <div class="flex flex-wrap gap-1.5 mt-1.5">
-                  <button type="button" data-ptype="classification" class="ptype-btn aura-pill aura-primary-btn px-3 py-1 font-label text-label-sm">Classification</button>
-                  <button type="button" data-ptype="regression" class="ptype-btn aura-pill aura-card-alt px-3 py-1 font-label text-label-sm">Regression</button>
-                  <button type="button" data-ptype="clustering" class="ptype-btn aura-pill aura-card-alt px-3 py-1 font-label text-label-sm">Clustering</button>
+                  <button type="button" data-ptype="classification" class="ptype-btn aura-pill aura-primary-btn px-3 py-1.5 text-xs font-bold">Classification</button>
+                  <button type="button" data-ptype="regression" class="ptype-btn aura-pill bg-white border border-[var(--line)] px-3 py-1.5 text-xs font-bold">Regression</button>
+                  <button type="button" data-ptype="clustering" class="ptype-btn aura-pill bg-white border border-[var(--line)] px-3 py-1.5 text-xs font-bold">Clustering</button>
                 </div>
+              </div>
+            </div>
+
+            <div>
+              <span class="font-label text-label-sm aura-muted block mb-2">INPUT FEATURES (CLICK TO TOGGLE)</span>
+              <div id="featureCheckboxes" class="flex flex-wrap gap-2 max-h-32 overflow-y-auto text-sm aura-muted content-start">
+                Load a dataset to pick input features.
               </div>
             </div>
           </div>
 
-          <!-- Input Features -->
-          <div class="lg:col-span-3 aura-card p-6 flex flex-col gap-3">
-            <span class="font-body text-title-lg">Input Features</span>
-            <div id="featureCheckboxes" class="flex flex-wrap gap-2 max-h-44 overflow-y-auto text-body-md aura-muted content-start">
-              Load a dataset to pick input features.
-            </div>
-          </div>
-
-          <!-- Saved Datasets -->
-          <div class="lg:col-span-4 aura-card p-6 flex flex-col gap-3">
+          <!-- Right 3 cols: Saved Datasets List -->
+          <div class="xl:col-span-3 aura-card-alt p-5 flex flex-col gap-3">
             <div class="flex items-center justify-between">
-              <span class="font-body text-title-lg">Saved Datasets</span>
-              <button type="button" onclick="loadDatasets()" class="font-label text-label-sm text-light-primary hover:underline">REFRESH</button>
+              <span class="font-head text-base font-extrabold">Saved Datasets</span>
+              <span class="font-label text-label-sm aura-muted">WORKSPACE</span>
             </div>
-            <div id="datasetList" class="space-y-2 max-h-44 overflow-y-auto pr-1 text-body-md aura-muted">Loading...</div>
+            <div id="datasetList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1 text-sm aura-muted">Loading...</div>
           </div>
         </div>
       </section>
@@ -377,196 +478,189 @@
       <!-- =================================================================== -->
       <!-- LEARNING MODE WORKSPACE                                             -->
       <!-- =================================================================== -->
-      <div id="learning-mode-container" class="flex flex-col gap-16">
+      <div id="learning-mode-container" class="flex flex-col gap-10">
 
-        <!-- VIEW A: ALL 20 ALGORITHMS GALLERY (Click any card to enter its page) -->
-        <section id="learning-gallery-view" class="flex flex-col gap-8">
-          <div class="flex flex-col gap-4">
-            <div class="flex flex-col gap-2">
-              <span class="font-label text-label-sm aura-muted uppercase tracking-wider">STEP 02 // CHOOSE AN ALGORITHM TO LEARN</span>
-              <h2 class="font-headline text-headline-lg">All 20 Algorithms</h2>
-              <p class="font-body text-body-md aura-muted max-w-2xl">
-                Click any algorithm widget to open its dedicated visual learning page with its own structural diagram, live dataset plot, and experiment controls.
-              </p>
+        <!-- VIEW A: REDESIGNED FULL-SCREEN 20 ALGORITHMS GALLERY -->
+        <section id="learning-gallery-view" class="flex flex-col gap-6">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span class="font-label text-label-sm text-[var(--deep)] uppercase">STEP 02 // INTERACTIVE ALGORITHM GALLERY</span>
+              <h2 class="font-head text-headline-lg font-extrabold mt-1">All 20 Algorithms · Ranked for Your Dataset</h2>
+              <p class="text-body-md text-[var(--muted)] mt-1">Click any algorithm card to open its full-screen 2D/3D visual lab, live math derivation, and side-by-side comparison.</p>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="flex flex-wrap items-center gap-1.5 p-1.5 aura-card-alt aura-pill">
-                <button type="button" data-algo-filter="all" class="algo-filter-btn aura-pill aura-primary-btn px-4 py-1.5 font-label text-label-sm whitespace-nowrap">All (20)</button>
-                <button type="button" data-algo-filter="classification" class="algo-filter-btn aura-pill aura-muted px-4 py-1.5 font-label text-label-sm whitespace-nowrap">Classification (9)</button>
-                <button type="button" data-algo-filter="regression" class="algo-filter-btn aura-pill aura-muted px-4 py-1.5 font-label text-label-sm whitespace-nowrap">Regression (8)</button>
-                <button type="button" data-algo-filter="clustering" class="algo-filter-btn aura-pill aura-muted px-4 py-1.5 font-label text-label-sm whitespace-nowrap">Clustering (3)</button>
-              </div>
-              <select id="algo-sort-select" onchange="setAlgoSort(this.value)" class="aura-pill aura-card-alt px-4 py-2 font-label text-label-sm border-0">
-                <option value="rank">Order: By Rank (Default)</option>
-                <option value="category">Order: By Category</option>
-                <option value="speed">Order: By Speed (Fastest)</option>
-                <option value="score">Order: By Suitability Score</option>
+            <div class="flex flex-wrap items-center gap-3">
+              <input id="algo-search-input" type="text" oninput="render20Algorithms()" placeholder="Search algorithms..." class="rounded-full border border-[var(--line)] bg-white px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--primary)]">
+              <select id="algo-sort-select" onchange="setAlgoSort(this.value)" class="rounded-full border border-[var(--line)] bg-white px-4 py-2 font-label text-label-sm">
+                <option value="rank">Sort: Rank (Default)</option>
+                <option value="score">Sort: Suitability %</option>
+                <option value="speed">Sort: Fastest Speed</option>
+                <option value="category">Sort: Category</option>
               </select>
             </div>
           </div>
 
-          <div id="algo-20-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+          <!-- Clean Category Filter Pills -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-algo-filter="all" class="algo-filter-btn aura-pill aura-primary-btn px-5 py-2 text-xs font-bold whitespace-nowrap">All (20)</button>
+            <button type="button" data-algo-filter="classification" class="algo-filter-btn aura-pill bg-white border border-[var(--line)] aura-muted px-5 py-2 text-xs font-bold whitespace-nowrap">Classification (9)</button>
+            <button type="button" data-algo-filter="regression" class="algo-filter-btn aura-pill bg-white border border-[var(--line)] aura-muted px-5 py-2 text-xs font-bold whitespace-nowrap">Regression (8)</button>
+            <button type="button" data-algo-filter="clustering" class="algo-filter-btn aura-pill bg-white border border-[var(--line)] aura-muted px-5 py-2 text-xs font-bold whitespace-nowrap">Clustering (3)</button>
+          </div>
+
+          <!-- Spacious Full-Screen Grid -->
+          <div id="algo-20-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-5"></div>
         </section>
 
-        <!-- VIEW B: DEDICATED ALGORITHM VISUAL LEARNING PAGE (Hidden until clicked) -->
-        <section id="learning-detail-view" class="hidden flex flex-col gap-8">
-          <!-- Top Bar with Back Button -->
-          <div class="aura-card p-7 flex flex-wrap items-center justify-between gap-4">
+        <!-- VIEW B: ALGORITHM DETAIL LAB -->
+        <section id="learning-detail-view" class="hidden flex flex-col gap-7 anim-rise">
+          <!-- Top Bar -->
+          <div class="aura-card p-6 sm:p-7 flex flex-wrap items-center justify-between gap-4">
             <div class="flex flex-col gap-1.5">
-              <button type="button" onclick="exitAlgorithmPage()" class="self-start inline-flex items-center gap-1.5 font-label text-label-sm text-light-primary hover:underline mb-1">
+              <button type="button" onclick="exitAlgorithmPage()" class="self-start inline-flex items-center gap-1.5 font-label text-label-sm text-[var(--deep)] hover:underline mb-1">
                 <span class="material-symbols-outlined text-[16px]">arrow_back</span>
                 <span>BACK TO ALL 20 ALGORITHMS</span>
               </button>
               <span id="learn-algo-category-badge" class="font-label text-label-sm aura-muted uppercase">CLASSIFICATION</span>
-              <h2 id="learn-algo-title" class="font-headline text-headline-lg">Logistic Regression</h2>
-              <p id="learn-algo-subtitle" class="font-body text-body-md aura-muted">Models class probability using a smooth Sigmoid curve.</p>
+              <h2 id="learn-algo-title" class="font-head text-headline-lg font-extrabold">Logistic Regression</h2>
+              <p id="learn-algo-subtitle" class="text-body-md aura-muted">Models class probability using a smooth Sigmoid curve.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-3">
-              <!-- 2D / 3D View Toggle -->
-              <div class="flex items-center p-1 aura-card-alt aura-pill">
-                <button type="button" id="btn-dim-2d" onclick="setViewDim('2d')" class="aura-pill aura-primary-btn px-3.5 py-1.5 font-label text-label-sm">2D LAB</button>
-                <button type="button" id="btn-dim-3d" onclick="setViewDim('3d')" class="aura-pill aura-muted px-3.5 py-1.5 font-label text-label-sm">3D VIEW</button>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="flex items-center p-1 rounded-full bg-[var(--card)]">
+                <button type="button" id="btn-dim-2d" onclick="setViewDim('2d')" class="aura-pill aura-primary-btn px-4 py-1.5 font-label text-label-sm">2D LAB</button>
+                <button type="button" id="btn-dim-3d" onclick="setViewDim('3d')" class="aura-pill aura-muted px-4 py-1.5 font-label text-label-sm">3D VIEW</button>
               </div>
               <button type="button" id="toggle-orbit-btn" onclick="toggleAutoOrbit()" class="hidden aura-pill aura-primary-btn px-4 py-2 font-label text-label-sm inline-flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-[16px]">360</span>
                 <span id="orbit-btn-label">3D ORBIT: ON</span>
               </button>
-              <button type="button" id="reset-3d-btn" onclick="reset3DCamera()" class="hidden aura-pill aura-card-alt px-4 py-2 font-label text-label-sm hover:opacity-80">Reset 3D</button>
-              <button type="button" onclick="resetLearnParams()" class="aura-pill aura-card-alt px-4 py-2 font-body text-label-lg hover:opacity-80">Reset All</button>
-              <button type="button" onclick="runRealLearningExperiment()" class="aura-pill aura-primary-btn px-5 py-2 font-body text-label-lg inline-flex items-center gap-2">
-                <span class="material-symbols-outlined text-[18px]">refresh</span>
+              <button type="button" id="reset-3d-btn" onclick="reset3DCamera()" class="hidden aura-pill bg-[var(--card)] px-4 py-2 font-label text-label-sm">Reset 3D</button>
+              <button type="button" onclick="resetLearnParams()" class="aura-pill bg-[var(--card)] px-4 py-2 text-xs font-bold">Reset Params</button>
+              <button type="button" onclick="runRealLearningExperiment()" class="aura-pill aura-primary-btn px-5 py-2 text-xs font-bold inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px]">refresh</span>
                 <span>Recompute</span>
               </button>
             </div>
           </div>
 
           <!-- FIRST THING SHOWN: Why This Algorithm or Why Not -->
-          <div id="learn-why-banner" class="aura-card p-5 flex flex-wrap items-center justify-between gap-4 border-l-4 border-l-light-primary">
+          <div id="learn-why-banner" class="aura-card p-5 flex flex-wrap items-center justify-between gap-4 border-l-4 border-l-[var(--deep)]">
             <div class="flex flex-col gap-1">
-              <div class="flex items-center gap-2.5">
-                <span id="learn-why-badge" class="aura-pill px-2.5 py-0.5 font-label text-label-sm bg-emerald-500/15 text-emerald-700 font-semibold">POSSIBLE ON THIS DATASET</span>
+              <div class="flex items-center gap-3">
+                <span id="learn-why-badge" class="aura-pill px-3 py-1 font-label text-label-sm bg-emerald-500/15 text-emerald-700 font-bold">POSSIBLE ON THIS DATASET</span>
                 <span id="learn-why-score" class="font-label text-label-sm aura-muted">SUITABILITY: 90% • SPEED: 9/10</span>
               </div>
-              <p id="learn-why-reason" class="font-body text-body-md">Great fit for your selected target and features.</p>
+              <p id="learn-why-reason" class="text-body-md font-medium mt-1">Great fit for your selected target and features.</p>
             </div>
           </div>
 
-          <!-- Guided "Try This" Mini-Challenge Banner -->
-          <div class="aura-card-alt px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 border-l-4 border-light-primary">
+          <!-- Guided Challenge Banner -->
+          <div class="aura-card-alt px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 border-l-4 border-[var(--primary2)]">
             <div class="flex items-center gap-2.5">
-              <span class="material-symbols-outlined text-[20px] text-light-primary">lightbulb</span>
-              <span class="font-label text-label-sm text-light-primary">TRY THIS CHALLENGE:</span>
-              <span id="learn-challenge-text" class="font-body text-body-md">Click anywhere on the 2D chart to drop a test point and see how the model predicts it!</span>
+              <span class="material-symbols-outlined text-[20px] text-[var(--deep)]">lightbulb</span>
+              <span class="font-label text-label-sm text-[var(--deep)]">TRY THIS CHALLENGE:</span>
+              <span id="learn-challenge-text" class="text-body-md">Click anywhere on the 2D canvas to test a custom point!</span>
             </div>
           </div>
 
-          <!-- Dual Interactive Canvases: Algorithm Architecture + Hands-On 2D/3D Feature Space -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-            <!-- Left 6 Cols: Algorithm Architecture Diagram -->
-            <div class="lg:col-span-6 aura-card p-4 flex flex-col gap-3">
-              <div class="relative w-full aspect-[16/10] bg-dark-surface-container-lowest overflow-hidden" style="border-radius: var(--aura-radius-md);">
-                <canvas id="learn-diagram-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
-                <div class="absolute top-3 left-3 right-3 flex justify-between pointer-events-none">
-                  <span id="learn-diagram-badge" class="px-3 py-1 rounded-full bg-light-inverse-surface/90 text-light-inverse-on-surface font-label text-label-sm">ALGORITHM ARCHITECTURE</span>
-                  <span id="learn-drag-hint" class="hidden px-2.5 py-1 rounded-full bg-light-inverse-surface/75 text-light-inverse-on-surface font-label text-[10px]">DRAG TO ROTATE • SCROLL ZOOM</span>
-                </div>
+          <!-- Dual Interactive Canvases: Diagram + Live Dataset Space -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
+            <div class="lg:col-span-6 aura-card p-5 flex flex-col gap-3">
+              <div class="flex items-center justify-between px-1">
+                <span class="font-label text-label-sm text-[var(--deep)]">HOW IT WORKS (ARCHITECTURE)</span>
+                <span id="learn-diagram-badge" class="font-label text-label-sm aura-muted">STRUCTURAL FLOW</span>
               </div>
-              <p id="learn-how-it-works" class="font-body text-body-md aura-muted px-2 pb-1"></p>
+              <div class="relative w-full h-[340px] rounded-2xl overflow-hidden bg-[#0B1220]">
+                <canvas id="learn-diagram-canvas" class="w-full h-full block"></canvas>
+              </div>
+              <p id="learn-how-it-works" class="text-body-md aura-muted px-1"></p>
             </div>
 
-            <!-- Right 6 Cols: Hands-On 2D / 3D Dataset Space -->
-            <div class="lg:col-span-6 aura-card p-4 flex flex-col gap-3">
-              <!-- Hands-On 2D Interaction Tools -->
-              <div id="hands-on-toolbar" class="flex flex-wrap items-center justify-between gap-2 px-1">
+            <div class="lg:col-span-6 aura-card p-5 flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+                <span class="font-label text-label-sm aura-muted">INTERACTIVE DATA SPACE</span>
                 <div class="flex flex-wrap gap-1.5">
-                  <button type="button" id="tool-test-btn" onclick="setCanvasTool('test')" class="aura-pill aura-primary-btn px-3 py-1 font-label text-label-sm">🎯 Click to Test Point</button>
-                  <button type="button" id="tool-drag-btn" onclick="setCanvasTool('drag')" class="aura-pill aura-card-alt px-3 py-1 font-label text-label-sm">💥 Drag Outlier</button>
-                </div>
-                <div class="flex items-center gap-1.5">
-                  <button type="button" id="step-btn" onclick="nextTrainStep()" class="aura-pill aura-card-alt px-3 py-1 font-label text-label-sm hover:opacity-80">▶ Step (Final)</button>
+                  <button type="button" id="tool-query-btn" onclick="setCanvasTool('query')" class="aura-pill aura-primary-btn px-3 py-1 font-label text-label-sm">⊕ Click Test Point</button>
+                  <button type="button" id="tool-drag-btn" onclick="setCanvasTool('drag')" class="aura-pill bg-[var(--card)] px-3 py-1 font-label text-label-sm">✥ Drag Outlier</button>
+                  <button type="button" id="step-btn" onclick="stepLearning()" class="hidden aura-pill bg-[var(--card)] px-3 py-1 font-label text-label-sm">▶ Step (Final)</button>
                 </div>
               </div>
-
-              <div class="relative w-full aspect-[16/10] bg-dark-surface-container-lowest overflow-hidden" style="border-radius: var(--aura-radius-md);">
+              <div class="relative w-full h-[340px] rounded-2xl overflow-hidden bg-[#0B1220]">
                 <canvas id="learn-canvas" class="w-full h-full block cursor-crosshair"></canvas>
                 <div class="absolute top-3 left-3 right-3 flex justify-between gap-2 pointer-events-none">
-                  <span id="learn-axis-badge" class="px-3 py-1 rounded-full bg-light-inverse-surface/90 text-light-inverse-on-surface font-label text-label-sm">2D FEATURE SPACE</span>
+                  <span id="learn-axis-badge" class="px-3 py-1 rounded-full bg-slate-900/90 text-white font-label text-label-sm">2D FEATURE SPACE</span>
                   <span id="learn-pca-badge" class="hidden px-3 py-1 rounded-full bg-accent text-white font-label text-label-sm">PCA PROJECTION</span>
                 </div>
               </div>
-              <p id="learn-live-insight" class="font-body text-body-md px-2 pb-1"></p>
+              <p id="learn-live-insight" class="text-body-md font-medium px-1"></p>
             </div>
           </div>
 
-          <!-- Parameter Controls -->
+          <!-- Hyperparameters -->
           <div class="aura-card p-6 flex flex-col gap-4">
             <span class="font-label text-label-sm aura-muted">EXPERIMENT HYPERPARAMETERS</span>
             <div id="learn-params-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
           </div>
 
-          <!-- Mathematical Formula Explanation & Live Calculation With Random Dataset Row -->
+          <!-- Mathematical Proof + Random Row -->
           <div class="aura-card p-7 flex flex-col gap-6">
-            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-light-outline-variant/40">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--line)]">
               <div>
                 <span class="font-label text-label-sm aura-muted block">LIVE MATH WALKTHROUGH</span>
-                <h3 id="learn-math-row-label" class="font-body text-title-lg mt-0.5">How the Model Calculates Row #1</h3>
+                <h3 id="learn-math-row-label" class="font-head text-title-lg font-extrabold mt-0.5">How the Model Calculates Row #1</h3>
               </div>
-              <button type="button" onclick="pickRandomMathSample()" class="aura-pill aura-primary-btn px-4 py-2 font-label text-label-sm hover:opacity-90 transition-opacity">🎲 Try Random Row</button>
+              <button type="button" onclick="pickRandomMathSample()" class="aura-pill aura-primary-btn px-4 py-2 font-label text-label-sm">🎲 Try Random Row</button>
             </div>
 
-            <!-- 1. Formula & Meaning -->
             <div class="flex flex-col gap-2">
               <div class="flex flex-wrap items-center gap-2.5">
                 <span class="font-label text-label-sm aura-muted">FORMULA</span>
-                <code id="learn-math-formula" class="font-label text-label-sm bg-light-primary/10 text-light-primary px-3 py-1 rounded-md"></code>
+                <code id="learn-math-formula" class="font-label text-label-sm bg-[var(--card)] text-[var(--deep)] px-3 py-1 rounded-lg"></code>
               </div>
-              <p id="learn-math-explanation" class="font-body text-body-md aura-muted leading-relaxed"></p>
+              <p id="learn-math-explanation" class="text-body-md aura-muted leading-relaxed"></p>
             </div>
 
-            <!-- 2. Clean 3-Part Live Calculation -->
-            <div class="aura-card-alt p-5 rounded-md grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+            <div class="aura-card-alt p-5 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
               <div class="md:col-span-8 flex flex-col gap-1.5">
-                <span class="font-label text-label-sm text-light-primary">NUMBERS PLUGGED IN</span>
+                <span class="font-label text-label-sm text-[var(--deep)]">NUMBERS PLUGGED IN</span>
                 <p id="learn-math-applied" class="font-label text-body-md leading-relaxed break-words"></p>
               </div>
-              <div class="md:col-span-4 md:border-l md:border-light-outline-variant/40 md:pl-5 flex flex-col gap-1">
+              <div class="md:col-span-4 md:border-l md:border-[var(--line)] md:pl-5 flex flex-col gap-1">
                 <span class="font-label text-label-sm aura-muted">RESULT</span>
-                <span id="learn-math-calculated" class="font-display text-2xl text-light-primary font-semibold"></span>
+                <span id="learn-math-calculated" class="font-head text-2xl font-extrabold text-[var(--deep)]"></span>
               </div>
             </div>
 
-            <!-- 3. Clean Vertical Numbered Steps (No Box Clutter) -->
-            <div id="learn-math-steps" class="divide-y divide-light-outline-variant/30"></div>
+            <div id="learn-math-steps" class="divide-y divide-[var(--line)]"></div>
           </div>
 
-          <!-- Side-by-Side "Spot the Difference" Model Comparison -->
-          <div class="aura-card p-6 flex flex-col gap-4">
+          <!-- Side-by-Side Model Comparison -->
+          <div class="aura-card p-7 flex flex-col gap-5">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <span class="font-label text-label-sm aura-muted">SIDE-BY-SIDE COMPARISON</span>
-                <h3 class="font-body text-title-lg">Compare Against Another Algorithm</h3>
+                <h3 class="font-head text-title-lg font-extrabold">Compare Against Another Algorithm</h3>
               </div>
               <div class="flex items-center gap-2">
-                <select id="compare-algo-select" class="aura-pill aura-card-alt px-3.5 py-2 text-body-md border-0"></select>
-                <button type="button" onclick="runSideBySideComparison()" class="aura-pill aura-primary-btn px-4 py-2 font-body text-label-lg">Compare</button>
+                <select id="compare-algo-select" class="rounded-full bg-[var(--bg)] border border-[var(--line)] px-4 py-2 text-sm font-medium"></select>
+                <button type="button" onclick="runSideBySideComparison()" class="aura-pill aura-primary-btn px-5 py-2 text-xs font-bold">Compare</button>
               </div>
             </div>
             <div id="compare-results-grid" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
               <div class="aura-card-alt p-4 flex flex-col gap-2">
-                <div class="flex justify-between font-label text-label-sm"><span id="cmp-a-name">Model A</span><span id="cmp-a-score" class="text-light-primary"></span></div>
-                <canvas id="cmp-a-canvas" width="460" height="260" class="w-full aspect-[16/10] bg-dark-surface-container-lowest rounded-md"></canvas>
+                <div class="flex justify-between font-label text-label-sm"><span id="cmp-a-name">Model A</span><span id="cmp-a-score" class="text-[var(--deep)]"></span></div>
+                <canvas id="cmp-a-canvas" width="480" height="260" class="w-full aspect-[16/10] bg-[#0B1220] rounded-xl"></canvas>
               </div>
               <div class="aura-card-alt p-4 flex flex-col gap-2">
                 <div class="flex justify-between font-label text-label-sm"><span id="cmp-b-name">Model B</span><span id="cmp-b-score" class="text-accent"></span></div>
-                <canvas id="cmp-b-canvas" width="460" height="260" class="w-full aspect-[16/10] bg-dark-surface-container-lowest rounded-md"></canvas>
+                <canvas id="cmp-b-canvas" width="480" height="260" class="w-full aspect-[16/10] bg-[#0B1220] rounded-xl"></canvas>
               </div>
-              <div id="cmp-verdict" class="md:col-span-2 aura-card-alt p-3.5 font-body text-body-md"></div>
+              <div id="cmp-verdict" class="md:col-span-2 aura-card-alt p-4 text-body-md"></div>
             </div>
           </div>
 
-          <!-- Actual Model Performance (Train vs Test) -->
-          <div class="aura-card p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Performance Metrics -->
+          <div class="aura-card p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             <div class="lg:col-span-7 flex flex-col gap-3">
               <span class="font-label text-label-sm aura-muted">ACTUAL MODEL PERFORMANCE (TRAIN VS TEST)</span>
               <div id="learn-metrics-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
@@ -580,22 +674,21 @@
           </div>
         </section>
 
-        <!-- COMMON UNIFIED AI TUTOR CHAT (Shared across ALL 20 algorithms, BYOK API Key) -->
+        <!-- COMMON UNIFIED AI TUTOR CHAT (BYOK: All Providers) -->
         <section id="common-tutor-section" class="aura-card p-7 flex flex-col gap-5">
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-              <div class="w-9 h-9 aura-pill aura-primary-btn flex items-center justify-center">
-                <span class="material-symbols-outlined text-[18px]">smart_toy</span>
+              <div class="w-10 h-10 rounded-2xl aura-primary-btn flex items-center justify-center">
+                <span class="material-symbols-outlined text-[20px]">smart_toy</span>
               </div>
               <div>
-                <h3 class="font-body text-title-lg">Unified AI Learning Tutor (All Algorithms)</h3>
+                <h3 class="font-head text-title-lg font-extrabold">Unified AI Learning Tutor (BYOK)</h3>
                 <p id="tutor-context-label" class="font-label text-label-sm aura-muted">CONNECTED TO: LOGISTIC REGRESSION</p>
               </div>
             </div>
 
-            <!-- User's Own API Key Bar (BYOK: All Providers) -->
             <div class="flex flex-wrap items-center gap-2">
-              <select id="tutor-provider" onchange="onTutorProviderChange()" class="aura-pill aura-card-alt px-3 py-1.5 font-label text-label-sm border-0">
+              <select id="tutor-provider" onchange="onTutorProviderChange()" class="rounded-full bg-[var(--bg)] border border-[var(--line)] px-3.5 py-2 font-label text-label-sm">
                 <option value="auto">Auto-Detect Key</option>
                 <option value="gemini">Google Gemini</option>
                 <option value="openai">OpenAI</option>
@@ -604,43 +697,42 @@
                 <option value="openrouter">OpenRouter</option>
                 <option value="custom">Custom (OpenAI-Compat)</option>
               </select>
-              <input id="tutor-api-key" type="password" placeholder="Paste any API key (Gemini, OpenAI, Claude, Groq, etc.)..." oninput="saveTutorKey()" class="w-56 sm:w-72 aura-pill aura-card-alt px-3.5 py-1.5 font-label text-label-sm border-0 focus:ring-2 focus:ring-light-primary">
-              <input id="tutor-base-url" type="text" placeholder="Custom Base URL (e.g. https://api.deepseek.com/v1)" oninput="saveTutorKey()" class="hidden w-60 aura-pill aura-card-alt px-3.5 py-1.5 font-label text-label-sm border-0">
-              <span id="tutor-key-status" class="aura-pill aura-card-alt px-3 py-1 font-label text-label-sm aura-muted">KEY NOT SET</span>
+              <input id="tutor-api-key" type="password" placeholder="Paste any API key (Gemini, OpenAI, Claude, Groq...)..." oninput="saveTutorKey()" class="w-60 sm:w-80 rounded-full bg-[var(--bg)] border border-[var(--line)] px-4 py-2 font-label text-label-sm focus:ring-2 focus:ring-[var(--primary)]">
+              <input id="tutor-base-url" type="text" placeholder="Custom Base URL (e.g. https://api.deepseek.com/v1)" oninput="saveTutorKey()" class="hidden w-64 rounded-full bg-[var(--bg)] border border-[var(--line)] px-4 py-2 font-label text-label-sm">
+              <span id="tutor-key-status" class="rounded-full bg-[var(--card)] px-3.5 py-1.5 font-label text-label-sm aura-muted">KEY NOT SET</span>
             </div>
           </div>
 
-          <div id="learnTutorMessages" class="min-h-[160px] max-h-64 overflow-y-auto aura-card-alt p-4 flex flex-col gap-2.5 text-body-md">
+          <div id="learnTutorMessages" class="min-h-[170px] max-h-72 overflow-y-auto aura-card-alt p-4 flex flex-col gap-3 text-body-md">
             <p class="aura-muted text-center my-auto font-label text-label-sm">
               Paste any API key above (Gemini, OpenAI, Claude, Groq, OpenRouter, or Custom) to ask questions across all 20 algorithms using your live dataset &amp; math proof.
             </p>
           </div>
 
           <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="askTutorQuick('Explain this math step in super simple terms')" class="aura-pill aura-card-alt px-3 py-1 font-label text-label-sm hover:opacity-80 transition-opacity">Explain this math step</button>
-            <button type="button" onclick="askTutorQuick('Why is Train score different from Test score here?')" class="aura-pill aura-card-alt px-3 py-1 font-label text-label-sm hover:opacity-80 transition-opacity">Why Train vs Test gap?</button>
-            <button type="button" onclick="askTutorQuick('How can I improve this model on my dataset?')" class="aura-pill aura-card-alt px-3 py-1 font-label text-label-sm hover:opacity-80 transition-opacity">How to improve?</button>
+            <button type="button" onclick="askTutorQuick('Explain this math step in super simple terms')" class="rounded-full bg-[var(--card)] px-3.5 py-1.5 font-label text-label-sm hover:opacity-80">Explain this math step</button>
+            <button type="button" onclick="askTutorQuick('Why is Train score different from Test score here?')" class="rounded-full bg-[var(--card)] px-3.5 py-1.5 font-label text-label-sm hover:opacity-80">Why Train vs Test gap?</button>
+            <button type="button" onclick="askTutorQuick('How can I improve this model on my dataset?')" class="rounded-full bg-[var(--card)] px-3.5 py-1.5 font-label text-label-sm hover:opacity-80">How to improve?</button>
           </div>
 
-          <form id="learnTutorForm" class="flex gap-2">
-            <input id="learnTutorInput" type="text" placeholder="Ask about any algorithm, math step, or your dataset..." class="flex-1 aura-pill aura-card-alt px-4 py-2.5 text-body-md border-0 focus:ring-2 focus:ring-light-primary">
-            <button type="submit" class="aura-pill aura-primary-btn px-5 py-2.5 font-body text-label-lg transition-transform active:scale-95">Ask Tutor</button>
+          <form id="learnTutorForm" class="flex gap-2.5">
+            <input id="learnTutorInput" type="text" placeholder="Ask about any algorithm, math step, or your dataset..." class="flex-1 rounded-full bg-[var(--bg)] border border-[var(--line)] px-5 py-3 text-sm focus:ring-2 focus:ring-[var(--primary)]">
+            <button type="submit" class="aura-pill aura-primary-btn px-6 py-3 text-sm font-bold">Ask Tutor</button>
           </form>
         </section>
-
       </div>
 
       <!-- =================================================================== -->
       <!-- PROFESSIONAL AUTOML MODE WORKSPACE                                  -->
       <!-- =================================================================== -->
-      <div id="professional-mode-container" class="hidden flex flex-col gap-16">
-        <section class="flex flex-col gap-8">
+      <div id="professional-mode-container" class="hidden flex flex-col gap-10 anim-rise">
+        <section class="flex flex-col gap-6">
           <div class="aura-card p-7 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <span class="font-label text-label-sm aura-muted">PROFESSIONAL AUTOML // 5-FOLD CROSS-VALIDATION</span>
-              <h2 class="font-headline text-headline-lg mt-1">Benchmark All Applicable Models</h2>
+              <span class="font-label text-label-sm text-[var(--deep)]">PROFESSIONAL AUTOML // 5-FOLD CROSS-VALIDATION</span>
+              <h2 class="font-head text-headline-lg font-extrabold mt-1">Benchmark All Applicable Models</h2>
             </div>
-            <button id="trainBtn" type="button" onclick="startTraining()" class="aura-pill aura-primary-btn px-6 py-3 font-body text-label-lg inline-flex items-center gap-2 shadow-sm">
+            <button id="trainBtn" type="button" onclick="startTraining()" class="aura-pill aura-primary-btn px-7 py-3.5 text-sm font-bold inline-flex items-center gap-2">
               <span class="material-symbols-outlined text-[20px]">play_circle</span>
               <span>Train All Applicable Models</span>
             </button>
@@ -649,7 +741,7 @@
           <div id="trainingStatusBanner" class="hidden aura-card-alt p-5 flex items-center justify-between">
             <div class="flex items-center gap-3">
               <span class="w-3 h-3 rounded-full bg-accent animate-ping"></span>
-              <span id="trainingStatusText" class="font-body text-label-lg">Training in progress...</span>
+              <span id="trainingStatusText" class="font-head text-base font-bold">Training in progress...</span>
             </div>
             <span id="trainingJobIdLabel" class="font-label text-label-sm aura-muted"></span>
           </div>
@@ -657,7 +749,7 @@
           <div class="aura-card p-7 flex flex-col gap-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <span class="font-label text-label-sm aura-muted">BENCHMARK LEADERBOARD</span>
-              <select id="leaderboard-sort-select" onchange="sortLeaderboard(this.value)" class="aura-pill aura-card-alt px-3.5 py-1.5 font-label text-label-sm border-0">
+              <select id="leaderboard-sort-select" onchange="sortLeaderboard(this.value)" class="rounded-full bg-[var(--bg)] border border-[var(--line)] px-4 py-1.5 font-label text-label-sm">
                 <option value="rank">Order: By Rank (Default)</option>
                 <option value="speed">Order: By Speed (Fastest)</option>
                 <option value="name">Order: Alphabetical</option>
@@ -668,80 +760,77 @@
             </div>
           </div>
 
-          <div id="advisorSection" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div id="advisorSection" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-7">
             <div class="lg:col-span-5 aura-card p-7 flex flex-col gap-4">
-              <h3 class="font-body text-title-lg">Why Winner Preferred &amp; Tradeoffs</h3>
+              <h3 class="font-head text-title-lg font-extrabold">Why Winner Preferred &amp; Tradeoffs</h3>
               <div id="modelRationaleContent" class="text-body-md aura-muted space-y-3"></div>
             </div>
 
             <div class="lg:col-span-7 aura-card p-7 flex flex-col justify-between gap-4">
               <div class="flex items-center justify-between">
-                <h3 class="font-body text-title-lg">Model Advisor Chat</h3>
-                <span class="font-label text-label-sm text-light-primary">LIVE RUN CONTEXT</span>
+                <h3 class="font-head text-title-lg font-extrabold">Model Advisor Chat</h3>
+                <span class="font-label text-label-sm text-[var(--deep)]">LIVE RUN CONTEXT</span>
               </div>
               <div id="chatMessages" class="space-y-3 max-h-64 overflow-y-auto pr-1 text-body-md"></div>
               <div id="chatSuggestions" class="flex flex-wrap gap-2"></div>
               <form id="chatForm" class="flex gap-2">
-                <input id="chatInput" type="text" placeholder="Ask why the winner beat others, overfitting, or speed..." class="flex-1 aura-pill aura-card-alt px-4 py-2.5 text-body-md border-0 focus:ring-2 focus:ring-light-primary">
-                <button type="submit" class="aura-pill aura-primary-btn px-5 py-2.5 font-body text-label-lg">Ask</button>
+                <input id="chatInput" type="text" placeholder="Ask why the winner beat others, overfitting, or speed..." class="flex-1 rounded-full bg-[var(--bg)] border border-[var(--line)] px-4 py-2.5 text-sm">
+                <button type="submit" class="aura-pill aura-primary-btn px-5 py-2.5 text-sm font-bold">Ask</button>
               </form>
             </div>
           </div>
         </section>
 
-        <!-- Batch Predictions & Export -->
-        <section class="flex flex-col gap-8">
+        <section class="flex flex-col gap-7">
           <div class="aura-card p-7 flex flex-col gap-5">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <span class="font-label text-label-sm aura-muted">DEPLOY &amp; REPRODUCE</span>
-                <h2 class="font-headline text-headline-lg mt-1">Batch Predictions &amp; Export</h2>
+                <h2 class="font-head text-headline-lg font-extrabold mt-1">Batch Predictions &amp; Export</h2>
               </div>
-              <span id="activeModelBadge" class="aura-pill aura-card-alt px-4 py-1.5 font-label text-label-sm">NO TRAINED MODEL</span>
+              <span id="activeModelBadge" class="rounded-full bg-[var(--card)] px-4 py-1.5 font-label text-label-sm font-bold">NO TRAINED MODEL</span>
             </div>
-
             <div class="flex flex-wrap items-center gap-3">
-              <input id="predictFileInput" type="file" accept=".csv,.xlsx" class="text-body-md aura-muted file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-label-sm file:bg-light-surface-container file:text-light-on-surface cursor-pointer">
-              <button type="button" onclick="runBatchPrediction()" class="aura-pill aura-primary-btn px-5 py-2.5 font-body text-label-lg">Run Inference</button>
+              <input id="predictFileInput" type="file" accept=".csv,.xlsx" class="text-sm aura-muted file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-[var(--card)] file:text-[var(--deep)] cursor-pointer">
+              <button type="button" onclick="runBatchPrediction()" class="aura-pill aura-primary-btn px-6 py-2.5 text-sm font-bold">Run Inference</button>
             </div>
-
             <div id="predictionResultBox" class="hidden aura-card-alt p-4 flex flex-wrap items-center justify-between gap-3">
-              <span id="predictionResultText" class="font-body text-label-lg"></span>
-              <a id="predictionDownloadLink" href="#" target="_blank" class="aura-pill aura-primary-btn px-4 py-2 font-body text-label-sm">Download Predictions CSV</a>
+              <span id="predictionResultText" class="text-sm font-bold"></span>
+              <a id="predictionDownloadLink" href="#" target="_blank" class="aura-pill aura-primary-btn px-4 py-2 text-xs font-bold">Download Predictions CSV</a>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-7">
             <div class="aura-card p-7 flex flex-col justify-between gap-4">
               <div>
-                <span class="font-label text-label-sm text-light-primary">ARTIFACT .PKL</span>
-                <h3 class="font-body text-title-lg mt-1">Serialized Scikit-learn Pipeline</h3>
-                <p class="font-body text-body-md aura-muted mt-1">Download the fitted ColumnTransformer + best trained model bundle.</p>
+                <span class="font-label text-label-sm text-[var(--deep)]">ARTIFACT .PKL</span>
+                <h3 class="font-head text-title-lg font-extrabold mt-1">Serialized Scikit-learn Pipeline</h3>
+                <p class="text-body-md aura-muted mt-1">Download the fitted ColumnTransformer + best trained model bundle.</p>
               </div>
-              <button type="button" onclick="downloadPipeline()" class="aura-pill aura-primary-btn px-5 py-2.5 font-body text-label-lg self-start">Download Pipeline (.pkl)</button>
+              <button type="button" onclick="downloadPipeline()" class="aura-pill aura-primary-btn px-5 py-2.5 text-sm font-bold self-start">Download Pipeline (.pkl)</button>
             </div>
 
             <div class="aura-card p-7 flex flex-col justify-between gap-4">
               <div>
                 <span class="font-label text-label-sm text-accent">ARTIFACT .PY</span>
-                <h3 class="font-body text-title-lg mt-1">Standalone Python Script</h3>
-                <p class="font-body text-body-md aura-muted mt-1">Auto-generate clean PEP-8 Python code reproducing the full pipeline.</p>
+                <h3 class="font-head text-title-lg font-extrabold mt-1">Standalone Python Script</h3>
+                <p class="text-body-md aura-muted mt-1">Auto-generate clean PEP-8 Python code reproducing the full pipeline.</p>
               </div>
-              <button type="button" onclick="exportPythonCode()" class="aura-pill aura-card-alt px-5 py-2.5 font-body text-label-lg self-start hover:opacity-80">Generate Python Code (.py)</button>
+              <button type="button" onclick="exportPythonCode()" class="aura-pill bg-[var(--card)] px-5 py-2.5 text-sm font-bold self-start hover:opacity-85">Generate Python Code (.py)</button>
             </div>
           </div>
 
-          <pre id="exportedCodePreview" class="hidden bg-dark-surface-container-lowest text-light-inverse-on-surface p-6 rounded-lg font-label text-label-sm overflow-x-auto max-h-96"></pre>
+          <pre id="exportedCodePreview" class="hidden bg-[#0B1220] text-[#F0F9FF] p-6 rounded-2xl font-label text-label-sm overflow-x-auto max-h-96"></pre>
         </section>
       </div>
-
     </main>
 
-    <footer class="w-full max-w-[1280px] mx-auto px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-light-outline-variant/40">
-      <span class="font-label text-label-sm aura-muted">SENSEML // LEARNING MODE &amp; AUTOML STUDIO</span>
-      <span class="font-label text-label-sm aura-muted tabular-nums">20 ALGORITHMS • REAL SKLEARN • LIVE VISUALS</span>
+    <footer class="w-full border-t border-[var(--line)] bg-white/70">
+      <div class="w-full px-5 sm:px-8 lg:px-12 xl:px-16 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 font-label text-xs aura-muted">
+        <span>SENSEML · LIGHT BLUE EDITION</span>
+        <span>20 ALGORITHMS • REAL SCIKIT-LEARN • LIVE 2D/3D LAB</span>
+      </div>
     </footer>
-
   </div>
   <script src="app.js"></script>
 </body>

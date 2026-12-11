@@ -332,17 +332,65 @@ function switchAppMode(mode) {
   }
 }
 
-// --- Corner 4-Style Dots ---
-function setupCornerStyleDots() {
+// --- Light Blue Edition Theme, Intro Form & View Switcher ---
+function setLightBlueTheme(shade) {
   const root = document.getElementById("app-root");
-  const dots = document.querySelectorAll(".style-dot");
-  dots.forEach((dot) => {
-    dot.addEventListener("click", () => {
-      root.setAttribute("data-style", dot.dataset.styleChoice);
-      dots.forEach((d) => d.setAttribute("aria-checked", d === dot ? "true" : "false"));
-    });
+  if (root) root.setAttribute("data-theme", shade);
+  document.querySelectorAll(".theme-btn").forEach((btn) => {
+    const on = btn.dataset.themeBtn === shade;
+    btn.classList.toggle("bg-white", on);
+    btn.classList.toggle("shadow-sm", on);
+    btn.classList.toggle("opacity-75", !on);
   });
 }
+
+function setIntroForm(form) {
+  ["A", "B", "C"].forEach((f) => {
+    document.getElementById(`hero-form-${f}`)?.classList.toggle("hidden", f !== form);
+  });
+  document.querySelectorAll(".form-btn").forEach((btn) => {
+    const on = btn.dataset.formBtn === form;
+    btn.classList.toggle("bg-[var(--deep)]", on);
+    btn.classList.toggle("text-white", on);
+    btn.classList.toggle("shadow-sm", on);
+    btn.classList.toggle("opacity-75", !on);
+  });
+}
+
+function toggleIntroView(target) {
+  const curtain = document.getElementById("curtainOverlay");
+  const applyView = () => {
+    const isPlat = target === "platform";
+    document.getElementById("intro-view")?.classList.toggle("hidden", isPlat);
+    document.getElementById("platform-view")?.classList.toggle("hidden", !isPlat);
+    document.getElementById("platformModeTabs")?.classList.toggle("hidden", !isPlat);
+    document.getElementById("introFormTabs")?.classList.toggle("hidden", isPlat);
+    document.getElementById("btnBackToIntro")?.classList.toggle("hidden", !isPlat);
+    document.getElementById("btnHeaderEnter")?.classList.toggle("hidden", isPlat);
+    document.getElementById("activeDatasetPill")?.classList.toggle("hidden", !isPlat);
+    window.scrollTo({ top: 0, behavior: "instant" });
+    if (isPlat) {
+      setTimeout(() => {
+        resizeLearnCanvas();
+        if (lastLearnResult) {
+          drawLearnCanvas(lastLearnResult);
+          drawAlgorithmDiagram(lastLearnResult);
+        }
+      }, 60);
+    }
+  };
+
+  if (curtain) {
+    curtain.classList.remove("hidden");
+    setTimeout(applyView, 360);
+    setTimeout(() => curtain.classList.add("hidden"), 790);
+  } else {
+    applyView();
+  }
+}
+
+// --- Corner 4-Style Dots (Legacy no-op) ---
+function setupCornerStyleDots() {}
 
 function setupStageTilt() {}
 
@@ -426,11 +474,14 @@ async function uploadFile(file) {
 }
 
 async function loadDatasets() {
+  const wrap = document.getElementById("datasetList");
   try {
     const res = await fetch(`${API_BASE}/datasets/`);
-    if (!res.ok) return;
+    if (!res.ok) {
+      if (wrap) wrap.innerHTML = `<p class="text-accent font-label text-label-sm">API returned HTTP ${res.status}. Click REFRESH or a sample above.</p>`;
+      return;
+    }
     const list = await res.json();
-    const wrap = document.getElementById("datasetList");
     if (!list.length) {
       wrap.innerHTML = `<p class="aura-muted">Loading starter dataset (telco_churn)...</p>`;
       await loadSample("telco_churn");
@@ -449,6 +500,7 @@ async function loadDatasets() {
     if (!currentDatasetId && list.length > 0) selectDataset(list[0].id);
   } catch (err) {
     console.error(err);
+    if (wrap) wrap.innerHTML = `<p class="aura-muted">Backend waking up... click REFRESH in a few seconds.</p>`;
   }
 }
 
@@ -564,6 +616,9 @@ function setupAlgoFilters() {
       document.querySelectorAll(".algo-filter-btn").forEach((b) => {
         const on = b === btn;
         b.classList.toggle("aura-primary-btn", on);
+        b.classList.toggle("bg-white", !on);
+        b.classList.toggle("border", !on);
+        b.classList.toggle("border-[var(--line)]", !on);
         b.classList.toggle("aura-muted", !on);
       });
       render20Algorithms();
@@ -577,17 +632,22 @@ function setAlgoSort(sortBy) {
 }
 
 function getRankBadgeHTML(rank) {
-  if (rank === 1) return `<span class="aura-pill px-2.5 py-0.5 font-label text-label-sm bg-amber-400/25 text-amber-700 font-bold">#1 🥇 GOLD</span>`;
-  if (rank === 2) return `<span class="aura-pill px-2.5 py-0.5 font-label text-label-sm bg-slate-300/40 text-slate-700 font-bold">#2 🥈 SILVER</span>`;
-  if (rank === 3) return `<span class="aura-pill px-2.5 py-0.5 font-label text-label-sm bg-orange-400/25 text-orange-800 font-bold">#3 🥉 BRONZE</span>`;
-  return `<span class="aura-pill aura-card-alt px-2.5 py-0.5 font-label text-label-sm aura-muted">#${rank}</span>`;
+  if (rank === 1) return `<span class="aura-pill px-3 py-1 font-label text-[11px] bg-amber-400/25 text-amber-800 font-bold">#1 🥇 GOLD</span>`;
+  if (rank === 2) return `<span class="aura-pill px-3 py-1 font-label text-[11px] bg-slate-200 text-slate-800 font-bold">#2 🥈 SILVER</span>`;
+  if (rank === 3) return `<span class="aura-pill px-3 py-1 font-label text-[11px] bg-orange-400/25 text-orange-800 font-bold">#3 🥉 BRONZE</span>`;
+  return `<span class="aura-pill bg-[var(--card)] px-3 py-1 font-label text-[11px] font-bold text-[var(--deep)]">#${rank}</span>`;
 }
 
 function render20Algorithms() {
   const grid = document.getElementById("algo-20-grid");
+  if (!grid) return;
+  const query = (document.getElementById("algo-search-input")?.value || "").trim().toLowerCase();
   let filtered = activeAlgoFilter === "all"
     ? [...all20Algorithms]
     : all20Algorithms.filter((a) => a.category === activeAlgoFilter);
+  if (query) {
+    filtered = filtered.filter((a) => a.name.toLowerCase().includes(query) || (a.summary || "").toLowerCase().includes(query));
+  }
 
   if (activeAlgoSort === "category") {
     filtered.sort((a, b) => a.category.localeCompare(b.category) || a.rank - b.rank);
@@ -599,35 +659,52 @@ function render20Algorithms() {
     filtered.sort((a, b) => (a.rank || 99) - (b.rank || 99));
   }
 
-  grid.innerHTML = filtered.map((algo) => {
+  grid.innerHTML = filtered.map((algo, idx) => {
     const isActive = selectedAlgoObj.name === algo.name;
+    const suit = Math.max(0, Math.min(100, algo.suitability_score || 0));
+    const speed = algo.speed_score || 5;
     return `
       <article onclick="selectAlgoByIndex(${all20Algorithms.indexOf(algo)})"
-        class="aura-card aura-card-3d p-6 flex flex-col justify-between gap-4 cursor-pointer ${
-          isActive ? "ring-2 ring-light-primary" : ""
+        style="animation-delay:${Math.min(idx * 35, 350)}ms;"
+        class="anim-rise aura-card aura-card-3d p-6 flex flex-col justify-between gap-5 cursor-pointer ${
+          isActive ? "ring-2 ring-[var(--deep)] bg-[var(--card)]/40" : ""
         }">
-        <div class="flex flex-col gap-3">
+        <div class="flex flex-col gap-3.5">
           <div class="flex items-center justify-between gap-2">
             ${getRankBadgeHTML(algo.rank || 0)}
-            <span class="aura-pill px-2.5 py-0.5 font-label text-label-sm ${
-              algo.possible ? "bg-emerald-500/15 text-emerald-700" : "bg-accent/10 text-accent"
-            }">${algo.possible ? "POSSIBLE" : "NOT POSSIBLE"}</span>
+            <span class="aura-pill px-3 py-1 font-label text-[11px] font-bold ${
+              algo.possible ? "bg-emerald-500/15 text-emerald-700" : "bg-rose-500/10 text-rose-700"
+            }">${algo.possible ? "● POSSIBLE" : "○ NOT IDEAL"}</span>
           </div>
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="font-body text-title-lg">${algo.name}</h3>
-            <span class="font-label text-label-sm aura-muted uppercase">${algo.category}</span>
+
+          <div>
+            <span class="font-label text-[11px] uppercase tracking-wider text-[var(--primary2)]">${algo.category}</span>
+            <h3 class="font-head text-xl font-extrabold leading-snug mt-0.5">${algo.name}</h3>
+            <p class="text-sm text-[var(--muted)] leading-relaxed mt-1.5">${algo.summary}</p>
           </div>
-          <p class="font-body text-body-md aura-muted">${algo.summary}</p>
-          <div class="aura-card-alt p-3 text-body-md">
-            <span class="font-label text-label-sm ${algo.possible ? "text-light-primary" : "text-accent"} block mb-1">
-              ${algo.possible ? "WHY APPLICABLE:" : "WHY NOT POSSIBLE:"}
+
+          <div class="rounded-2xl bg-[var(--bg)] border border-[var(--line)] p-3.5 text-xs leading-relaxed">
+            <span class="font-label text-[10px] font-bold uppercase block mb-1 ${algo.possible ? "text-[var(--deep)]" : "text-rose-700"}">
+              ${algo.possible ? "WHY IT FITS YOUR DATA:" : "WHY NOT IDEAL:"}
             </span>
-            <span class="aura-muted">${algo.reason}</span>
+            <span class="text-[var(--muted)]">${algo.reason}</span>
           </div>
         </div>
-        <div class="flex items-center justify-between pt-1">
-          <span class="font-label text-label-sm aura-muted">SPEED: ${algo.speed_score || 5}/10 • SCORE: ${algo.suitability_score || 0}%</span>
-          <span class="material-symbols-outlined text-[18px] text-light-primary">arrow_forward</span>
+
+        <div class="flex flex-col gap-3 pt-1">
+          <div>
+            <div class="flex justify-between font-label text-xs font-semibold mb-1.5">
+              <span class="text-[var(--muted)]">Suitability</span>
+              <span class="text-[var(--deep)]">${suit}% · Speed ${speed}/10</span>
+            </div>
+            <div class="h-2 w-full rounded-full bg-[var(--card)] overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-[#38BDF8] to-[#0369A1]" style="width:${suit}%;"></div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-xs font-bold text-[var(--deep)] pt-1 border-t border-[var(--line)]">
+            <span>Open 2D/3D Lab &amp; Math</span>
+            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+          </div>
         </div>
       </article>
     `;
