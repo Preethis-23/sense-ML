@@ -12,6 +12,13 @@ from pydantic import Field
 class Settings(BaseSettings):
     """Application settings loaded from environment variables / .env file."""
 
+    # AI Tutor (Optional site-owner Groq key with per-IP daily quota)
+    GROQ_API_KEY: str = Field(
+        default="",
+        description="Optional Groq API key for free IP-limited AI Tutor usage",
+    )
+    TUTOR_FREE_DAILY_LIMIT: int = 15
+
     # Application
     APP_NAME: str = "SenseML"
     APP_SUBTITLE: str = "Intelligent ML Assistant — Profile, Diagnose, Train, Explain"

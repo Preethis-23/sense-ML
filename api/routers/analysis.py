@@ -2,8 +2,11 @@
 API Router for dataset analysis results (profiler, quality diagnostics, ML task inference, AI recommendations).
 """
 
-from fastapi import APIRouter, Depends
+from datetime import date
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from config import settings
 
 from api.dependencies import get_db, get_workspace_user as get_current_user
 from api.schemas.analysis import (
@@ -219,10 +222,30 @@ async def get_all_20_algorithms(
     for visual_key, name, category, diagram_type, summary in catalog:
         possible = (category == inferred_mode)
         if possible:
-            reason = (
-                f"Applicable: Your dataset ({n_rows} rows × {n_cols} cols) is inferred as {top_task}"
-                f"{f' predicting `{target_col}`' if target_col else ' (unsupervised)'}."
-            )
+            t_lbl = f"`{target_col}`" if target_col else "the target"
+            why_map = {
+                "Logistic Regression": f"Fast, interpretable baseline for predicting {t_lbl} across {n_cols} features — shows exact feature weights.",
+                "Decision Tree": f"Creates readable Yes/No rules on your {n_cols} features to predict {t_lbl}; great for tracing decisions by hand.",
+                "Random Forest": f"Combines many trees across {n_rows} rows to predict {t_lbl} reliably without overfitting.",
+                "Extra Trees": f"Uses randomized splits across {n_cols} features for fast training and strong variance control.",
+                "Gradient Boosting": f"Sequentially corrects errors across {n_rows} rows to squeeze out high accuracy on {t_lbl}.",
+                "XGBoost": f"Top-ranked tabular booster for {t_lbl} — handles complex feature interactions and regularization out of the box.",
+                "LightGBM": f"Leaf-wise boosting that trains fast on {n_rows}×{n_cols} tables while preserving high accuracy.",
+                "KNN": f"Predicts {t_lbl} from the K most similar rows in your {n_rows}-row dataset — zero training assumptions.",
+                "SVM": f"Finds the widest separating margin across your {n_cols} features, even with curved RBF boundaries.",
+                "Linear Regression": f"Fits a clean straight-line equation over your {n_cols} features to predict {t_lbl} with full transparency.",
+                "Ridge": f"Stabilizes linear predictions of {t_lbl} by shrinking large weights when your {n_cols} features correlate.",
+                "Lasso": f"Predicts {t_lbl} while automatically zeroing out weak features among your {n_cols} columns.",
+                "Decision Tree Regressor": f"Splits your {n_rows} rows into clear value regions to estimate {t_lbl} without assuming linearity.",
+                "Random Forest Regressor": f"Averages multiple decision trees so outliers in {n_rows} rows don't skew predictions of {t_lbl}.",
+                "Gradient Boosting Regressor": f"Builds sequential trees to capture subtle non-linear trends in {t_lbl}.",
+                "XGBoost Regressor": f"Regularized gradient boosting tuned for top accuracy when predicting continuous {t_lbl}.",
+                "LightGBM Regressor": f"Fast histogram-based boosting for predicting {t_lbl} across {n_cols} features.",
+                "KMeans": f"Groups your {n_rows} rows into K balanced clusters across {n_cols} features based on distance to centers.",
+                "DBSCAN": f"Discovers arbitrary-shaped clusters in your {n_rows} rows and flags isolated outliers as Noise (-1).",
+                "Agglomerative": f"Builds a step-by-step cluster hierarchy across your {n_rows} rows without needing preset centers.",
+            }
+            reason = why_map.get(name, f"Well-suited for {top_task} on {n_rows} rows × {n_cols} cols.")
         else:
             if category == "classification":
                 if not target_col:
@@ -308,16 +331,27 @@ async def run_learning_experiment(
         raise InvalidFileError(str(e))
 
 
+_TUTOR_IP_USAGE: dict[tuple[str, str], int] = {}
+
+
+def _get_client_ip(request: Request) -> str:
+    xff = request.headers.get("x-forwarded-for", "")
+    if xff:
+        return xff.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
 @router.post("/{dataset_id}/tutor-chat")
 async def unified_tutor_chat(
     dataset_id: str,
     payload: dict,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
     """
     Common Unified AI Tutor Chat across all algorithms.
-    Supports any API key (Gemini, OpenAI, Anthropic Claude, Groq, OpenRouter, or custom OpenAI-compatible base URL).
+    Uses the user's own BYOK API key, or falls back to the site owner's Groq key with per-IP daily limits.
     """
     import httpx
 
@@ -326,7 +360,7 @@ async def unified_tutor_chat(
     if not dataset or dataset.user_id != current_user.id:
         raise DatasetNotFoundError(dataset_id)
 
-    api_key = (payload.get("api_key") or "").strip()
+    user_api_key = (payload.get("api_key") or "").strip()
     provider = (payload.get("provider") or "auto").lower().strip()
     custom_base_url = (payload.get("base_url") or "").strip()
     question = (payload.get("question") or "").strip()
@@ -334,7 +368,31 @@ async def unified_tutor_chat(
 
     if not question:
         return {"answer": "Please enter a question."}
-    if not api_key:
+
+    using_free_groq = False
+    remaining_free = None
+    if user_api_key:
+        api_key = user_api_key
+    elif settings.GROQ_API_KEY:
+        client_ip = _get_client_ip(request)
+        today_key = (client_ip, date.today().isoformat())
+        used = _TUTOR_IP_USAGE.get(today_key, 0)
+        limit = settings.TUTOR_FREE_DAILY_LIMIT
+        if used >= limit:
+            return {
+                "answer": (
+                    f"You've reached today's free limit ({limit}/{limit} questions for this IP). "
+                    "To keep asking unlimited questions, paste your own free Gemini, Groq, or OpenAI API key above."
+                ),
+                "remaining_free": 0,
+                "using_free_groq": True,
+            }
+        _TUTOR_IP_USAGE[today_key] = used + 1
+        remaining_free = max(0, limit - (used + 1))
+        api_key = settings.GROQ_API_KEY
+        provider = "groq"
+        using_free_groq = True
+    else:
         return {
             "answer": "Please paste your API key (Gemini, OpenAI, Claude, Groq, OpenRouter, or any OpenAI-compatible key) above to chat with your AI Tutor."
         }
@@ -355,10 +413,14 @@ async def unified_tutor_chat(
             provider = "openai"
 
     system_prompt = (
-        "You are SenseML's friendly ML Tutor for beginners. Explain concepts clearly in simple terms "
-        "using the user's live experiment context below.\n"
+        "You are SenseML's AI Learning Tutor. Follow these strict rules:\n"
+        "1. SCOPE: ONLY answer questions about Machine Learning, Data Science, Statistics, Algorithms, Math Proofs, "
+        "Data Quality, and the user's SenseML dataset/experiment. If the user asks about ANYTHING outside this domain "
+        "(movies, politics, general chat, unrelated coding, etc.), politely refuse in one sentence and invite them to ask an ML question.\n"
+        "2. STYLE: Explain in simple, easy-to-understand everyday language while staying technically accurate. "
+        "Start with the core intuition in 1–2 sentences, then connect it directly to the user's live numbers/metrics below.\n"
         f"Dataset: {dataset.filename} ({dataset.row_count} rows x {dataset.column_count} cols), Target: {dataset.target_column}\n"
-        f"Context: {context}"
+        f"Live Experiment Context: {context}"
     )
 
     try:
@@ -426,6 +488,11 @@ async def unified_tutor_chat(
                 data = res.json()
                 if res.status_code >= 400:
                     return {"answer": f"{provider.capitalize()} API error: {data.get('error', {}).get('message', res.text)}"}
-                return {"answer": data["choices"][0]["message"]["content"], "provider": provider}
+                return {
+                    "answer": data["choices"][0]["message"]["content"],
+                    "provider": provider,
+                    "using_free_groq": using_free_groq,
+                    "remaining_free": remaining_free,
+                }
     except Exception as e:
         return {"answer": f"Could not reach {provider} API: {str(e)}"}

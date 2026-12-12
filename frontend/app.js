@@ -72,6 +72,9 @@ const PARAM_SPECS = {
     { key: "n_neighbors", label: "Neighbors (K)", min: 1, max: 15, step: 1, def: 5 },
     { key: "train_split", label: "Train Split", min: 0.5, max: 0.9, step: 0.05, def: 0.8 },
   ],
+  pure_linear: [
+    { key: "train_split", label: "Train Split", min: 0.5, max: 0.9, step: 0.05, def: 0.8 },
+  ],
   linear_reg: [
     { key: "alpha", label: "Regularization (Alpha)", min: 0.1, max: 10.0, step: 0.5, def: 1.0 },
     { key: "train_split", label: "Train Split", min: 0.5, max: 0.9, step: 0.05, def: 0.8 },
@@ -93,7 +96,8 @@ function getParamSpecForAlgo(name) {
   if (low.includes("boosting") || low.includes("xgboost") || low.includes("lightgbm")) return PARAM_SPECS.boosting;
   if (low.includes("svm")) return PARAM_SPECS.svm;
   if (low.includes("knn")) return PARAM_SPECS.knn;
-  if (low.includes("linear") || low.includes("ridge") || low.includes("lasso")) return PARAM_SPECS.linear_reg;
+  if (low.includes("ridge") || low.includes("lasso")) return PARAM_SPECS.linear_reg;
+  if (low.includes("linear")) return PARAM_SPECS.pure_linear;
   if (low.includes("dbscan")) return PARAM_SPECS.dbscan;
   if (low.includes("kmeans") || low.includes("agglomerative")) return PARAM_SPECS.kmeans;
   return PARAM_SPECS.tree;
@@ -113,6 +117,7 @@ document.addEventListener("DOMContentLoaded", () => {
   checkBackendConnection();
   loadDatasets();
   loadTutorKey();
+  initCustomSelects();
   requestAnimationFrame(loop3D);
 });
 
@@ -673,6 +678,7 @@ async function selectDataset(datasetId) {
     select.innerHTML = `<option value="">(None — Clustering)</option>` + cols.map((c) =>
       `<option value="${c}" ${c === ds.target_column ? "selected" : ""}>${c}</option>`
     ).join("");
+    refreshCustomSelect(select);
 
     // Input feature checkboxes
     const usable = cols.filter((c) => c !== ds.target_column);
@@ -927,6 +933,29 @@ function getRankBadgeHTML(rank) {
   return `<span class="aura-pill bg-[var(--card)] px-3 py-1 font-label text-[11px] font-bold text-[var(--deep)]">#${rank}</span>`;
 }
 
+const ALGO_BEGINNER_TIPS = {
+  "Logistic Regression": "Draws a smooth S-curve to turn input numbers into a 0–100% probability. Best when you want a simple, explainable Yes/No baseline.",
+  "Decision Tree": "Asks a flowchart of Yes/No questions on your features (like 'Age > 30?'). Easy to read by hand, though deep trees can overfit.",
+  "Random Forest": "Builds many different Decision Trees and takes their majority vote. Much more accurate and stable than a single tree.",
+  "Extra Trees": "Like Random Forest, but picks split thresholds randomly for extra speed and less overfitting on noisy data.",
+  "Gradient Boosting": "Trains trees one after another, where each new tree fixes the mistakes of the previous ones. Strong on structured tables.",
+  "XGBoost": "An optimized, regularized version of Gradient Boosting that handles missing values well and wins most tabular benchmarks.",
+  "LightGBM": "Grows trees leaf-by-leaf for fast training on larger datasets while keeping high accuracy.",
+  "KNN": "Looks at the K closest rows in your dataset and copies their majority answer. Simple and intuitive, but slower on huge datasets.",
+  "SVM": "Finds the widest possible dividing street (margin) between classes, even using curved boundaries (RBF) when data isn't a straight line.",
+  "Linear Regression": "Fits the best straight line through your data points to predict a number. Fast, transparent, and great as a starting baseline.",
+  "Ridge Regression": "Linear Regression with an L2 penalty that shrinks large weights so correlated features don't destabilize predictions.",
+  "Lasso Regression": "Linear Regression with an L1 penalty that can shrink weak feature weights all the way to zero (automatic feature selection).",
+  "Decision Tree Regressor": "Splits data into regions using Yes/No rules and predicts the average target value in each leaf.",
+  "Random Forest Regressor": "Averages predictions from dozens of Decision Trees so outliers don't skew your numeric forecast.",
+  "Gradient Boosting Regressor": "Builds sequential trees that gradually reduce prediction errors on numeric targets.",
+  "XGBoost Regressor": "High-accuracy boosting for numeric predictions with built-in regularization to prevent memorizing noise.",
+  "LightGBM Regressor": "Fast histogram-based boosting for numeric targets — scales smoothly to larger spreadsheets.",
+  "KMeans": "Groups rows into K clusters around center points (centroids) based on similarity — no target column needed.",
+  "DBSCAN": "Finds densely packed groups of points of any shape and automatically flags isolated outliers as Noise (-1).",
+  "Agglomerative Clustering": "Builds a hierarchy by merging the two closest points or clusters step by step until K groups remain.",
+};
+
 function render20Algorithms() {
   const grid = document.getElementById("algo-20-grid");
   if (!grid) return;
@@ -940,18 +969,12 @@ function render20Algorithms() {
 
   if (activeAlgoSort === "category") {
     filtered.sort((a, b) => a.category.localeCompare(b.category) || a.rank - b.rank);
-  } else if (activeAlgoSort === "speed") {
-    filtered.sort((a, b) => (b.speed_score || 0) - (a.speed_score || 0) || a.rank - b.rank);
-  } else if (activeAlgoSort === "score") {
-    filtered.sort((a, b) => (b.suitability_score || 0) - (a.suitability_score || 0) || a.rank - b.rank);
   } else {
     filtered.sort((a, b) => (a.rank || 99) - (b.rank || 99));
   }
 
   grid.innerHTML = filtered.map((algo, idx) => {
     const isActive = selectedAlgoObj.name === algo.name;
-    const suit = Math.max(0, Math.min(100, algo.suitability_score || 0));
-    const speed = algo.speed_score || 5;
     return `
       <article onclick="selectAlgoByIndex(${all20Algorithms.indexOf(algo)})"
         class="aura-card aura-card-3d p-5 flex flex-col justify-between gap-4 cursor-pointer ${
@@ -971,28 +994,23 @@ function render20Algorithms() {
             <p class="text-sm text-[var(--muted)] leading-relaxed mt-1.5">${algo.summary}</p>
           </div>
 
-          <div class="rounded-2xl bg-[var(--bg)] border border-[var(--line)] p-3.5 text-xs leading-relaxed">
-            <span class="font-label text-[10px] font-bold uppercase block mb-1 ${algo.possible ? "text-[var(--deep)]" : "text-rose-700"}">
-              ${algo.possible ? "WHY IT FITS YOUR DATA:" : "WHY NOT IDEAL:"}
-            </span>
-            <span class="text-[var(--muted)]">${algo.reason}</span>
+          <div class="rounded-2xl bg-[var(--bg)] border border-[var(--line)] p-4 text-xs leading-relaxed flex flex-col gap-2">
+            <div>
+              <span class="font-head text-[10px] font-bold uppercase block mb-0.5 ${algo.possible ? "text-[var(--deep)]" : "text-rose-700"}">
+                ${algo.possible ? "Why it fits your data:" : "Why not ideal here:"}
+              </span>
+              <span class="text-[var(--ink)]">${algo.reason}</span>
+            </div>
+            <div class="pt-2 border-t border-[var(--line)]/70">
+              <span class="font-head text-[10px] font-bold uppercase block mb-0.5 text-[var(--muted)]">In simple terms:</span>
+              <span class="text-[var(--muted)]">${ALGO_BEGINNER_TIPS[algo.name] || algo.summary}</span>
+            </div>
           </div>
         </div>
 
-        <div class="flex flex-col gap-3 pt-1">
-          <div>
-            <div class="flex justify-between font-label text-xs font-semibold mb-1.5">
-              <span class="text-[var(--muted)]">Suitability</span>
-              <span class="text-[var(--deep)]">${suit}% · Speed ${speed}/10</span>
-            </div>
-            <div class="h-2 w-full rounded-full bg-[var(--card)] overflow-hidden">
-              <div class="h-full rounded-full bg-gradient-to-r from-[#38BDF8] to-[#0369A1]" style="width:${suit}%;"></div>
-            </div>
-          </div>
-          <div class="flex items-center justify-between text-xs font-bold text-[var(--deep)] pt-1 border-t border-[var(--line)]">
-            <span>Open 2D/3D Lab &amp; Math</span>
-            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
-          </div>
+        <div class="flex items-center justify-between text-xs font-bold text-[var(--deep)] pt-3 border-t border-[var(--line)]">
+          <span>Open 2D/3D Lab &amp; Math</span>
+          <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
         </div>
       </article>
     `;
@@ -1052,7 +1070,7 @@ function selectAlgoForLearning(algo) {
       whyBanner.classList.toggle("border-l-accent", !ok);
       whyBanner.classList.toggle("border-l-light-primary", ok);
     }
-    if (whyScore) whyScore.textContent = `SUITABILITY: ${algo.suitability_score ?? "—"}% • SPEED: ${algo.speed_score ?? "—"}/10`;
+    if (whyScore) whyScore.textContent = `RANK #${algo.rank ?? "—"} • ${algo.category.toUpperCase()}`;
     whyReason.textContent = algo.reason || algo.summary;
   }
 
@@ -1067,6 +1085,7 @@ function selectAlgoForLearning(algo) {
   const cmpSel = document.getElementById("compare-algo-select");
   if (cmpSel) {
     cmpSel.innerHTML = peers.map((p) => `<option value="${p.name}">${p.name}</option>`).join("");
+    refreshCustomSelect(cmpSel);
   }
 
   resetLearnParams();
@@ -1091,7 +1110,7 @@ function renderLearnParamControls(specs) {
       return `
         <label class="aura-card-alt p-3.5 flex flex-col gap-1.5">
           <span class="font-body text-label-lg">${s.label}</span>
-          <select onchange="updateLearnParam('${s.key}', this.value)" class="aura-pill aura-card px-3 py-1.5 text-body-md border-0">
+          <select onchange="updateLearnParam('${s.key}', this.value)" class="sense-select">
             ${s.options.map((o) => `<option value="${o}" ${learnParams[s.key] === o ? "selected" : ""}>${o.toUpperCase()}</option>`).join("")}
           </select>
         </label>
@@ -1109,6 +1128,7 @@ function renderLearnParamControls(specs) {
       </label>
     `;
   }).join("");
+  initCustomSelects();
 }
 
 function updateLearnParam(key, val) {
@@ -1479,6 +1499,73 @@ function draw2DAlgorithmDiagram(data) {
         drawBox(lx, 214, 78, 26, `Pred ${i % 2}`, "#E11D48");
       });
     }
+  } else if (name.includes("random forest") || name.includes("extra trees")) {
+    badge.textContent = "2D BAGGED FOREST ENSEMBLE";
+    drawBox(66, h * 0.5, 96, 32, cols.slice(0, 2).join(", "), "#272A2D");
+    [0.24, 0.5, 0.76].forEach((yf, i) => {
+      const ty = h * yf;
+      ctx.strokeStyle = "rgba(67,108,245,0.55)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(114, h * 0.5); ctx.lineTo(w * 0.45 - 48, ty); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(w * 0.45 + 48, ty); ctx.lineTo(w * 0.73 - 48, h * 0.5); ctx.stroke();
+      drawBox(w * 0.45, ty, 96, 28, `Tree ${i + 1}`, "#1D4ED8");
+    });
+    drawBox(w * 0.73, h * 0.5, 96, 34, "Vote / Mean", "#0EA5E9");
+    ctx.beginPath(); ctx.moveTo(w * 0.73 + 48, h * 0.5); ctx.lineTo(w - 92, h * 0.5); ctx.stroke();
+    drawBox(w - 52, h * 0.5, 80, 32, target, "#E11D48");
+  } else if (name.includes("boost") || name.includes("xgb") || name.includes("lgbm") || name.includes("lightgbm")) {
+    badge.textContent = "2D SEQUENTIAL BOOSTING";
+    const steps = ["Base ŷ₀", "+ Tree₁", "+ Tree₂", "+ Tree₃", target];
+    steps.forEach((lbl, i) => {
+      const x = 58 + ((w - 116) / (steps.length - 1)) * i;
+      if (i < steps.length - 1) {
+        ctx.strokeStyle = "#38BDF8"; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(x + 36, h * 0.5); ctx.lineTo(x + ((w - 116) / (steps.length - 1)) - 36, h * 0.5); ctx.stroke();
+      }
+      drawBox(x, h * 0.5, 72, 32, lbl, i === 0 ? "#272A2D" : i === steps.length - 1 ? "#E11D48" : "#1D4ED8");
+    });
+  } else if (name.includes("knn")) {
+    badge.textContent = "2D K-NEAREST NEIGHBORS";
+    const qx = w * 0.5, qy = h * 0.5;
+    const pts = [[-70, -50, "#436CF5"], [-55, 45, "#436CF5"], [65, -40, "#436CF5"], [75, 55, "#FF5168"], [-130, -10, "#FF5168"]];
+    ctx.strokeStyle = "rgba(56,189,248,0.45)"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(qx, qy, 92, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    pts.forEach(([dx, dy, col], idx) => {
+      if (idx < 3) {
+        ctx.strokeStyle = "#FFFFFF"; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(qx, qy); ctx.lineTo(qx + dx, qy + dy); ctx.stroke(); ctx.setLineDash([]);
+      }
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(qx + dx, qy + dy, 7, 0, Math.PI * 2); ctx.fill();
+    });
+    drawBox(qx, qy, 82, 28, "Query (x)", "#1D4ED8");
+  } else if (name.includes("svm")) {
+    badge.textContent = "2D MAXIMUM-MARGIN SVM";
+    ctx.strokeStyle = "#60A5FA"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(60, h - 36); ctx.lineTo(w - 60, 36); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(40, h - 76); ctx.lineTo(w - 90, 26); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(90, h - 26); ctx.lineTo(w - 40, 76); ctx.stroke();
+    ctx.setLineDash([]);
+    drawBox(w * 0.28, h * 0.32, 108, 28, "Class A (+1)", "#436CF5");
+    drawBox(w * 0.72, h * 0.68, 108, 28, "Class B (-1)", "#E11D48");
+  } else if (name.includes("kmeans") || name.includes("dbscan") || name.includes("agglomerative")) {
+    badge.textContent = name.includes("dbscan") ? "2D DENSITY RADIUS (ε)" : name.includes("agglomerative") ? "2D HIERARCHICAL MERGE" : "2D CENTROID CLUSTERING";
+    if (name.includes("agglomerative")) {
+      const xs = [w * 0.2, w * 0.35, w * 0.65, w * 0.8];
+      xs.forEach((x) => { ctx.fillStyle = "#38BDF8"; ctx.beginPath(); ctx.arc(x, h - 42, 6, 0, Math.PI * 2); ctx.fill(); });
+      ctx.strokeStyle = "#93C5FD"; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(xs[0], h - 42); ctx.lineTo(xs[0], h * 0.55); ctx.lineTo(xs[1], h * 0.55); ctx.lineTo(xs[1], h - 42);
+      ctx.moveTo(xs[2], h - 42); ctx.lineTo(xs[2], h * 0.55); ctx.lineTo(xs[3], h * 0.55); ctx.lineTo(xs[3], h - 42);
+      ctx.moveTo((xs[0] + xs[1]) / 2, h * 0.55); ctx.lineTo((xs[0] + xs[1]) / 2, h * 0.25);
+      ctx.lineTo((xs[2] + xs[3]) / 2, h * 0.25); ctx.lineTo((xs[2] + xs[3]) / 2, h * 0.55);
+      ctx.stroke();
+    } else {
+      const centers = [[w * 0.32, h * 0.48, "#436CF5"], [w * 0.68, h * 0.52, "#10B981"]];
+      centers.forEach(([cx, cy, col], i) => {
+        ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.arc(cx, cy, 58, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        drawBox(cx, cy, 78, 28, name.includes("dbscan") ? `Core ${i + 1}` : `μ${i + 1}`, col);
+      });
+    }
   } else {
     badge.textContent = `2D ${selectedAlgoObj.name.toUpperCase()}`;
     drawBox(80, h * 0.5, 110, 32, cols.slice(0, 2).join(", "), "#272A2D");
@@ -1670,8 +1757,16 @@ async function runSideBySideComparison() {
   document.getElementById("cmp-b-name").textContent = dataB.algorithm;
   document.getElementById("cmp-b-score").textContent = fmtScore(dataB);
 
-  draw2DDataSpace(lastLearnResult, document.getElementById("cmp-a-canvas"));
-  draw2DDataSpace(dataB, document.getElementById("cmp-b-canvas"));
+  const cmpA = document.getElementById("cmp-a-canvas");
+  const cmpB = document.getElementById("cmp-b-canvas");
+  [cmpA, cmpB].forEach((cv) => {
+    if (cv && cv.clientWidth > 0) {
+      cv.width = cv.clientWidth;
+      cv.height = cv.clientHeight || 288;
+    }
+  });
+  draw2DDataSpace(lastLearnResult, cmpA);
+  draw2DDataSpace(dataB, cmpB);
 
   const verdictEl = document.getElementById("cmp-verdict");
   if (verdictEl) {
@@ -1976,7 +2071,7 @@ function saveTutorKey() {
   const badge = document.getElementById("tutor-key-status");
   if (badge) {
     const resolved = provider === "auto" && key ? detectProviderFromKey(key) : provider;
-    badge.textContent = key ? `${resolved.toUpperCase()} READY` : "KEY NOT SET";
+    badge.textContent = key ? `${resolved.toUpperCase()} READY` : "FREE GROQ READY";
     badge.classList.toggle("text-emerald-700", Boolean(key));
   }
 }
@@ -2047,5 +2142,68 @@ document.getElementById("learnTutorForm")?.addEventListener("submit", async (e) 
   const data = await res.json();
   aDiv.className = "mr-auto max-w-[85%] px-3.5 py-2.5 aura-card text-body-md tutor-msg-in";
   aDiv.innerHTML = formatBold(data.answer || "No response.");
+  if (data.using_free_groq && data.remaining_free != null) {
+    const badge = document.getElementById("tutor-key-status");
+    if (badge) badge.textContent = `FREE GROQ: ${data.remaining_free} LEFT`;
+  }
   box.scrollTop = box.scrollHeight;
 });
+
+// --- Custom Styled Pill Dropdowns (Replaces native OS select menus) ---
+function initCustomSelects() {
+  document.querySelectorAll("select.sense-select").forEach((sel) => {
+    refreshCustomSelect(sel);
+  });
+  if (!window._senseDdOutsideBound) {
+    window._senseDdOutsideBound = true;
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".sense-dd")) {
+        document.querySelectorAll(".sense-dd-menu").forEach((m) => m.classList.add("hidden"));
+      }
+    });
+  }
+}
+
+function refreshCustomSelect(sel) {
+  if (!sel) return;
+  let wrap = sel.nextElementSibling;
+  if (!wrap || !wrap.classList.contains("sense-dd")) {
+    wrap = document.createElement("div");
+    wrap.className = "sense-dd" + (sel.classList.contains("flex-1") ? " flex-1 min-w-0" : "");
+    sel.insertAdjacentElement("afterend", wrap);
+  }
+  const opts = Array.from(sel.options);
+  const current = opts.find((o) => o.selected) || opts[0];
+  const label = current ? current.textContent : "Select...";
+  wrap.innerHTML = `
+    <button type="button" class="sense-dd-btn">
+      <span class="truncate">${label}</span>
+      <span class="material-symbols-outlined text-[18px] text-[var(--deep)] shrink-0">expand_more</span>
+    </button>
+    <div class="sense-dd-menu hidden">
+      ${opts.map((o) => `
+        <button type="button" data-val="${o.value}" class="sense-dd-item ${o.selected ? "active" : ""}">
+          <span class="truncate">${o.textContent}</span>
+          ${o.selected ? `<span class="material-symbols-outlined text-[15px]">check</span>` : ""}
+        </button>
+      `).join("")}
+    </div>
+  `;
+  const btn = wrap.querySelector(".sense-dd-btn");
+  const menu = wrap.querySelector(".sense-dd-menu");
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const wasHidden = menu.classList.contains("hidden");
+    document.querySelectorAll(".sense-dd-menu").forEach((m) => m.classList.add("hidden"));
+    if (wasHidden) menu.classList.remove("hidden");
+  });
+  wrap.querySelectorAll(".sense-dd-item").forEach((item) => {
+    item.addEventListener("click", (e) => {
+      e.stopPropagation();
+      sel.value = item.dataset.val;
+      menu.classList.add("hidden");
+      refreshCustomSelect(sel);
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  });
+}
