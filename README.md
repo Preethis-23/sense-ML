@@ -1,190 +1,138 @@
-# SenseML 🧠
+# SenseML
 
-**SenseML** is an intelligent, automated, and assisted Machine Learning workspace built with Python and Streamlit. It simplifies end-to-end tabular data science by automatically profiling datasets, diagnosing quality issues, recommending optimal preprocessing and model architectures, training multiple machine learning models, explaining model decisions, generating batch predictions, and exporting standalone production-ready Python code.
+**An interactive 2D/3D Machine Learning learning lab and automated AutoML studio.**
 
----
+Upload any CSV or Excel dataset to diagnose data health, visually explore **20 ML algorithms** with live mathematical proofs, or benchmark models with **5-fold cross-validation** and export production-ready pipelines.
 
-## 🎯 Use of This Project
-
-- **Instant Data Profiling & Quality Audit**: Automatically analyze dataset schema, data types, missing values, duplicates, and compute a comprehensive 0–100 Data Quality Score.
-- **Automated Task & Target Inference**: Detect whether your problem is **Binary Classification**, **Multiclass Classification**, **Regression**, or **Unsupervised Clustering**, and rank potential target columns.
-- **Preprocessing Intelligence**: Generate dynamic preprocessing pipelines covering missing value imputation, categorical encoding, feature scaling, skewness correction, outlier handling, and column dropping.
-- **Multi-Model Benchmark & Explainability**: Train algorithms (Random Forest, XGBoost, LightGBM, Logistic Regression, Ridge, Decision Trees, KMeans, etc.), compare leaderboards, and inspect model decisions via feature importance charts, ROC/PR curves, and plain-English explanations.
-- **Code Export & Report Downloads**: Export model pipelines as executable `.py` scripts, binary `.pkl` files, batch prediction `.csv` files, and interactive standalone `.html` reports.
+**Live Demo:** https://sense-ml.onrender.com
 
 ---
 
-## 🏗️ Architecture & Component Overview
+## Why SenseML?
 
-SenseML is built using a clean, layered architecture separating user interface, core intelligence engines, service handlers, and utility visualizers.
+Most ML tools act as black boxes that output predictions without explaining *why* a model works or *why* another fails. SenseML turns any raw dataset into a transparent, hands-on workspace where beginners build real intuition and developers ship reliable baselines fast.
 
-```
+---
+
+## Key Features
+
+### 1. Dataset Diagnostics & Smart Setup
+- **CSV / Excel Upload** (`.csv`, `.xlsx`, `.xls`) plus 3 built-in demo datasets (`telco_churn`, `credit_risk`, `housing_idx`).
+- **Data Health Score (0–100):** Instant scan with a **View Detail** report covering missing values, duplicates, ID-like/constant columns, and feature correlation strength.
+- **Task & Target Inference:** Auto-detects **Classification**, **Regression**, or **Clustering** with manual override and interactive input feature toggles.
+
+### 2. Learning Mode (2D / 3D Visual Lab)
+- **Progressive 3-Stage Flow:** Ranked problem-type overview cards → category algorithm cards with dataset-specific *"Why it fits"* explanations → interactive Detail Lab.
+- **20 Algorithms:** 9 Classification, 8 Regression, and 3 Clustering algorithms with **#1 GOLD / #2 SILVER / #3 BRONZE** ranking badges, live search, and sorting.
+- **2D & 3D Interactive Canvases:** Toggle between **2D Lab** and **3D View** with algorithm-specific architecture diagrams, hyperparameter sliders, click-to-test points, outlier dragging, and step-by-step clustering.
+- **Live Math Proof:** Plain-English formula explanation with actual dataset row values plugged in (`Try Random Row`) and a clean 4-step breakdown.
+- **Side-by-Side Comparison:** Compare any two peer algorithms with dual plots and a plain-English winner verdict.
+
+### 3. Professional AutoML Mode
+- **5-Fold Cross-Validation:** Non-blocking background training across Scikit-learn, XGBoost, and LightGBM with a sortable leaderboard and model rationale.
+- **Batch Predictions & Exports:** Upload unseen files for batch inference (`.csv`), download serialized `ColumnTransformer` + model bundles (`.pkl`), or export standalone PEP-8 Python scripts (`.py`).
+
+### 4. Built-in AI Learning Tutor
+- **BYOK Multi-Provider Support:** Bring your own API key (Auto-Detect, Google Gemini, OpenAI, Anthropic Claude, Groq, OpenRouter, or custom OpenAI-compatible base URL).
+- **Optional Free Groq Fallback:** Supports a server-side `GROQ_API_KEY` with per-IP daily rate limiting (`15 req/day` default) and a strict ML-only tutor prompt.
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Backend** | Python 3.11+, FastAPI, Pydantic v2, SQLAlchemy (async), Loguru |
+| **ML & Data** | Scikit-learn, XGBoost, LightGBM, Pandas, NumPy, Joblib |
+| **Database** | SQLite (`aiosqlite`) by default · PostgreSQL (`asyncpg`) supported |
+| **Auth & Security** | JWT (`HS256`), `bcrypt` password hashing, IP-based AI tutor rate limiting |
+| **Frontend** | HTML5 Canvas (2D/3D), Vanilla JavaScript, Tailwind CSS (Light Blue Edition: Ice / Powder / Aqua Mist) |
+| **DevOps & Tests** | Docker, Docker Compose, Render (`render.yaml`), GitHub Actions CI, Pytest |
+
+---
+
+## Project Structure
+
+```text
 Sense-ML/
-├── app.py                      # Main Streamlit UI entry point and state manager
-├── config.py                   # Global application configurations, color themes, and thresholds
-├── core/                       # Core ML Intelligence Engines
-│   ├── profiler.py             # Computes dataset dimensions, schema, and statistics
-│   ├── quality.py              # Evaluates Data Quality Score (0-100) & severity issues
-│   ├── task_inference.py       # Infers ML task type (Classification, Regression, Clustering)
-│   ├── target_recommender.py   # Detects and ranks candidate target columns
-│   ├── feature_analyzer.py     # Classifies feature roles and actions per column
-│   ├── preprocessing_planner.py# Generates end-to-end preprocessing steps
-│   ├── model_recommender.py    # Ranks suitable ML algorithms with pros/cons
-│   ├── training_engine.py      # Executes multi-model training & cross-validation
-│   └── explainability.py       # Computes feature & permutation importance & diagnostic plots
-├── services/                   # Business Logic & Export Services
-│   ├── upload_service.py       # Validates and parses uploaded CSV/Excel files
-│   ├── pipeline_service.py     # Constructs scikit-learn ColumnTransformers
-│   ├── code_exporter.py        # Generates standalone executable Python code
-│   └── download_service.py     # Generates HTML reports and serializes trained models
-├── utils/                      # Helper & Visualization Modules
-│   ├── helpers.py              # Custom Plotly charts & UI card components
-│   └── intelligence_charts.py  # Model suitability and preprocessing charts
-└── assets/                     # Custom CSS and branding assets
+├── api/
+│   ├── main.py              # FastAPI app factory, CORS, middleware & static UI mount
+│   ├── dependencies.py      # DB session & JWT/workspace user dependencies
+│   ├── exceptions.py        # Custom error handlers
+│   ├── routers/             # auth, datasets, analysis, training, predictions, exports
+│   └── schemas/             # Pydantic request/response contracts
+├── core/                    # 10 modular ML engines (profiler, quality, task_inference,
+│                            # target_recommender, feature_analyzer, preprocessing_planner,
+│                            # model_recommender, training_engine, explainability, learning_engine)
+├── db/
+│   ├── database.py          # Async SQLAlchemy engine & session factory
+│   ├── models.py            # 5-table schema: User, Dataset, TrainingJob, TrainedModel, Prediction
+│   └── repositories/        # Repository pattern (user, dataset, training)
+├── services/                # upload, analysis, auth, training, pipeline, code export, download
+├── tasks/                   # Background training worker (pending → running → completed | failed)
+├── frontend/
+│   ├── index.html           # Light Blue Edition single-page UI
+│   └── app.js               # 2D/3D canvas rendering, custom dropdowns & API controller
+├── tests/                   # 25 pytest integration tests
+├── Dockerfile
+├── docker-compose.yml       # FastAPI + PostgreSQL 15 with healthchecks
+└── render.yaml              # Render free-tier blueprint config
 ```
 
 ---
 
-## 🔄 End-to-End Workflow
+## Quick Start
 
-```
-[ 📤 Ingest Dataset ] 
-         │
-         ▼
-[ 📊 Profile & Quality Score ] ──► Computes stats, missingness, schema & 0-100 health score
-         │
-         ▼
-[ 🔬 Infer Task & Target ]    ──► Detects classification/regression/clustering & targets
-         │
-         ▼
-[ 🔧 Preprocessing Plan ]     ──► Builds dynamic imputation, encoding, and scaling rules
-         │
-         ▼
-[ ⚡ Train Models ]            ──► Fits multiple models, runs cross-validation, ranks performance
-         │
-         ▼
-[ 📈 Explain & Predict ]      ──► Inspects feature importance, ROC/PR curves & runs batch inference
-         │
-         ▼
-[ 💾 Download & Export ]      ──► Downloads `.pkl` models, HTML reports, and executable `.py` code
-```
+### Option 1: Run Locally (Python)
 
----
-
-## 📱 Navigation, Icons & Buttons Guide
-
-### Sidebar Controls
-| Component | Icon / Label | Purpose & Why Used |
-| :--- | :--- | :--- |
-| **Loaded File Info** | 📄 File / 📦 Size | Displays file name and memory size so you always know which dataset is active. |
-| **Target Selectbox** | 🎯 Target Column | Selects the column to predict, or sets to `(None — Unsupervised)` for clustering. Updating this re-computes AI recommendations automatically. |
-| **Reset Button** | 🔄 Reset | Clears all session states and uploaded datasets, returning to a fresh state. |
-
----
-
-### Dashboard Pages & Visual Elements
-
-#### 1. 🏠 Home (Overview)
-- **Purpose**: First overview of dataset shape, memory, data types, and preview.
-- **Metric Cards**: Display total rows, columns, memory size, and duplicate rows with warning highlights.
-- **Data Types Donut**: Visual chart summarizing numerical vs. categorical vs. datetime distribution.
-
-#### 2. 📊 Profiler
-- **Purpose**: Deep statistical exploration.
-- **Tabs**:
-  - `🔢 Numerical`: Shows mean, median, standard deviation, min/max, and missing counts.
-  - `🔤 Categorical`: Shows unique counts, top categories, and missing percentages.
-  - `📈 Correlation`: Interactive correlation matrix heatmap to spot collinearly linked features.
-  - `❓ Missing`: Bar chart of missing value distribution per feature.
-
-#### 3. 🛡️ Quality
-- **Purpose**: Data health and issue diagnosis.
-- **Gauge Chart**: Displays 0–100 quality score (Excellent ≥85, Fair 50–84, Poor <50).
-- **Severity Flags**: `🚨 Critical` (high missing/high correlation), `⚠️ Warning` (outliers/skew), `ℹ️ Info`.
-- **Deduction Breakdown**: Detailed table explaining point deductions from the quality score.
-
-#### 4. 🔬 ML Tasks
-- **Purpose**: ML task inference & target recommendation.
-- **Confidence Chart**: Bar visual showing confidence percentage for inferred ML tasks.
-- **Target Candidates**: Ranks potential target columns based on cardinality and type.
-
-#### 5. 🤖 Recommendations
-- **Purpose**: AI model and feature guidance.
-- **Star Ratings (★)**: Rates ML algorithms based on suitability for the current dataset.
-- **Pros & Cons Cards**: Clear listing of algorithm advantages, disadvantages, and rationale.
-- **Feature Role Donut**: Chart showing breakdown of target, predictive, identifier, or drop features.
-
-#### 6. 🔧 Preprocessing
-- **Purpose**: Detailed preview of data preparation strategies.
-- **Strategy Tabs**: `🩹 Missing`, `🏷️ Encoding`, `📐 Scaling`, `✂️ Drops`, `📊 Outliers`, `📈 Skewness`.
-- **Reasoning Expander**: Explains *why* a specific strategy (e.g., Median Imputation, One-Hot Encoding) was chosen per column.
-
-#### 7. ⚡ Train Models
-- **Purpose**: Model execution and leaderboard benchmark.
-- **Button (`🚀 Train All Models`)**: Triggers end-to-end preprocessing and fits all candidate models with live progress tracking.
-- **Model Leaderboard**: Displays metrics (Classification: Accuracy, Precision, Recall, F1, ROC-AUC; Regression: MAE, RMSE, R²; Clustering: Silhouette). `🏆` marks the best performing model.
-
-#### 8. 📈 Explainability
-- **Purpose**: Interpretable AI diagnostics.
-- **Feature Importance Chart**: Bar graph showing which features influenced predictions most.
-- **Confusion Matrix & ROC/PR Curves**: Diagnostic plots for classification models.
-- **Residual Plot**: Error distribution plot for regression models.
-- **Plain English Explanations**: Bullet points breaking down model behavior in plain language.
-
-#### 9. 🔮 Predictions
-- **Purpose**: Batch prediction pipeline.
-- **Upload File**: Ingest new unseen data matching training schema.
-- **Download Button (`📥 Download Predictions CSV`)**: Downloads predicted results merged with input features.
-
-#### 10. 📋 Summary
-- **Purpose**: Executive overview summarizing dataset properties, quality score, recommended pipeline, top model metrics, and critical warnings.
-
-#### 11. 💾 Downloads
-- **Purpose**: Asset export center.
-- **Buttons**:
-  - `📥 Quality Report (HTML)`: Standalone interactive HTML report of dataset health.
-  - `📥 Evaluation Report (HTML)`: Complete model benchmark report.
-  - `📥 [Model Name] Pipeline (.pkl)`: Serialized scikit-learn pipeline ready for deployment.
-  - `📥 Download Python Script`: Production-ready Python script (`senseml_pipeline.py`) reproducing the exact preprocessing and training workflow offline.
-
----
-
-## 🚀 CI/CD Pipeline (GitHub Actions)
-
-SenseML includes an automated Linux-based CI/CD pipeline running on `ubuntu-latest`:
-- **Automated Testing**: Runs 23 unit & integration tests across API, intelligence engines, and repositories with `pytest`.
-- **Docker Validation**: Builds and smoke-tests the multi-stage production Docker image on every push and pull request.
-- **Documentation**: Detailed pipeline architecture and workflow specs are available in [`docs/CI_CD.md`](file:///c:/Users/preethis/Projects/Sense-ML/docs/CI_CD.md).
-
----
-
-## 🚀 CI/CD Pipeline & Automated Verification
-
-SenseML features a Linux-based **GitHub Actions** CI/CD pipeline configured in [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
-
-- **Linux Runner**: Executes on `ubuntu-latest`.
-- **Triggers**: Automated validation on every `push` and `pull_request` against `master` and `main` branches.
-- **Automated Testing**: Installs Linux system packages (`libpq-dev`, `build-essential`) and Python dependencies with pip caching, executing the full 23-test Pytest suite.
-- **Docker Validation**: Builds the multi-stage production Docker image and runs container smoke tests to verify entrypoint integrity.
-- **Zero Cloud Deployment**: Container validation runs strictly in testing mode with zero unauthorized external cloud pushes.
-
-For full technical details, see the [CI/CD Documentation](docs/CI_CD.md).
-
----
-
-## ⚡ Quickstart & How to Run
-
-### 1. Prerequisites
-Ensure you have **Python 3.9+** installed.
-
-### 2. Install Dependencies
 ```bash
+git clone https://github.com/Preethis-23/sense-ML.git
+cd sense-ML
+
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# macOS / Linux:
+source .venv/bin/activate
+
 pip install -r requirements.txt
+uvicorn api.main:app --reload --port 8001
 ```
 
-### 3. Launch Application
+Open **http://127.0.0.1:8001/** in your browser.
+API docs (Swagger UI): **http://127.0.0.1:8001/docs**
+
+### Option 2: Run with Docker Compose (FastAPI + PostgreSQL)
+
 ```bash
-streamlit run app.py
+docker compose up --build
 ```
 
-Open your browser at `http://localhost:8501` to begin using SenseML! 🚀
+Open **http://localhost:8000/**.
+
+---
+
+## Environment Variables
+
+Copy `.env.example` to `.env` to customize settings (all optional for local SQLite runs):
+
+| Variable | Default | Purpose |
+| :--- | :--- | :--- |
+| `DATABASE_URL` | `sqlite+aiosqlite:///./senseml.db` | Async SQLAlchemy connection string (set to PostgreSQL in production) |
+| `SECRET_KEY` | dev placeholder | JWT signing secret (override in production) |
+| `GROQ_API_KEY` | *(empty)* | Optional server-side Groq key for free IP-limited AI Tutor usage |
+| `TUTOR_FREE_DAILY_LIMIT` | `15` | Max free AI Tutor questions per IP per day |
+
+---
+
+## Testing & Deployment
+
+Run the integration test suite:
+
+```bash
+pytest -v
+```
+
+- **Tests:** 25/25 passing across auth, datasets, analysis, 20-algorithm compatibility, AutoML training, predictions, and exports.
+- **Health Endpoint:** `GET /health` returns `{"status": "healthy"}`.
+- **Render Deployment:** Configured via `render.yaml` (`plan: free`). The frontend is served directly at `/` (and also mounted at `/workspace`).
